@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Check, Clock, Copy, Mail, MapPin, Phone, Send, ShieldCheck } from 'lucide-react';
 import type { SiteContent } from '../data';
+import { TextScramble } from './TextScramble';
 
 interface AboutContactSectionProps {
   content: SiteContent;
@@ -57,6 +58,33 @@ export const AboutContactSection: React.FC<AboutContactSectionProps> = ({ conten
   return (
     <section id="about" className="relative bg-[#092019] py-20 text-[#F7F4EB] sm:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        {/* Monumental Scramble CTA inspired by lethao-virid.vercel.app */}
+        <div className="mb-16 rounded-3xl border border-[#C0FE04]/25 bg-gradient-to-br from-[#041436] via-[#062436] to-[#071A14] p-8 text-center shadow-2xl sm:p-14">
+          <div className="font-mono text-xs uppercase tracking-[0.24em] text-[#C0FE04]">
+            <TextScramble
+              text={
+                content.lang === 'en'
+                  ? 'EXPLORE A BRIGHTER TOMORROW · THÁI NGUYÊN'
+                  : 'VẠN SỰ NHƯ Ý · KHÁM PHÁ THÁI NGUYÊN'
+              }
+            />
+          </div>
+          <h2 className="mt-4 font-display text-4xl font-semibold leading-[1.06] tracking-tight text-white sm:text-6xl">
+            <span className="block">
+              <TextScramble
+                text={content.lang === 'en' ? "LET'S CRAFT SOMETHING" : 'HÃY CÙNG TẠO NÊN'}
+                triggerOnHover
+              />
+            </span>
+            <span className="block italic text-[#C0FE04]">
+              <TextScramble
+                text={content.lang === 'en' ? 'EXTRAORDINARY TOGETHER' : 'HÀNH TRÌNH THẬT TUYỆT VỜI'}
+                triggerOnHover
+              />
+            </span>
+          </h2>
+        </div>
+
         {/* About Blue Horizon Travel Manifesto */}
         <div className="grid gap-10 lg:grid-cols-12">
           <div className="lg:col-span-6">

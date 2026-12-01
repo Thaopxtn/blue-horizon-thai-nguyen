@@ -118,3 +118,70 @@ body {
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
+
+/* Dotted architectural hover border inspired by lethao-virid.vercel.app */
+.dotted-hover {
+  position: relative;
+}
+.dotted-hover::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border: 2px dotted transparent;
+  border-radius: inherit;
+  pointer-events: none;
+  transition: border-color 180ms ease;
+}
+.dotted-hover:hover::before,
+.dotted-hover:focus-visible::before {
+  border-color: #C0FE04;
+}
+
+/* Self-drawing SVG stroke animation */
+@keyframes svg-sign-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.svg-sign-path {
+  stroke-dasharray: var(--path-len, 1000);
+  stroke-dashoffset: var(--path-len, 1000);
+}
+
+.svg-sign-active .svg-sign-path {
+  animation: svg-sign-draw var(--path-dur, 1.4s) cubic-bezier(0.22, 1, 0.36, 1) var(--path-delay, 0s) forwards;
+}
+
+/* Staggered Warp Tunnel character reveal */
+@keyframes hsstFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.95);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+.hsst-char {
+  display: inline-block;
+  opacity: 0;
+}
+
+.hsst-char-visible {
+  animation: hsstFadeIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Lenis smooth scroll base */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+

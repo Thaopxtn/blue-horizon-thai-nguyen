@@ -14,6 +14,7 @@ export default defineConfig({
           motion: ['framer-motion'],
           map: ['leaflet'],
           icons: ['lucide-react'],
+          three: ['three'],
         },
       },
     },

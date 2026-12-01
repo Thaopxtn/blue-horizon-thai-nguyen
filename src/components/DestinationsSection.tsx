@@ -293,62 +293,96 @@ export const DestinationsSection: React.FC<DestinationsSectionProps> = ({
           )}
         </div>
 
-        {/* 16 Destination Cards Grid */}
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {filteredDestinations.map((dest) => {
+        {/* Staggered Asymmetric 12-Column Editorial Portfolio Grid + Dual-Photo Hover Swap */}
+        <div className="mt-10 grid grid-cols-12 gap-5">
+          {filteredDestinations.map((dest, idx) => {
             const isPinned = dest.id === focusedDest?.id;
+            const spanCycle = [
+              'col-span-12 md:col-span-7',
+              'col-span-12 md:col-span-5',
+              'col-span-12 md:col-span-4',
+              'col-span-12 md:col-span-4',
+              'col-span-12 md:col-span-4',
+              'col-span-12 md:col-span-6',
+              'col-span-12 md:col-span-6',
+              'col-span-12 md:col-span-8',
+              'col-span-12 md:col-span-4',
+            ];
+            const spanClass = spanCycle[idx % spanCycle.length];
+            const secondaryImg = dest.gallery[1]?.src ?? dest.heroImage.src;
+            const hasSwap = dest.gallery.length > 1;
+
             return (
               <article
                 key={dest.id}
-                className={`group flex flex-col justify-between overflow-hidden rounded-2xl border transition-all duration-200 ${
+                className={`${spanClass} dotted-hover group flex flex-col justify-between overflow-hidden rounded-2xl border transition-all duration-300 ${
                   isPinned
-                    ? 'border-[#D4A853] bg-[#0F2D23] shadow-lg shadow-[#D4A853]/10'
-                    : 'border-white/10 bg-[#0B241B]/90 hover:-translate-y-1 hover:border-[#D4A853]/60'
+                    ? 'border-[#C0FE04] bg-[#0F2D23] shadow-lg shadow-[#C0FE04]/10'
+                    : 'border-white/10 bg-[#0B241B]/90 hover:-translate-y-1 hover:border-[#C0FE04]/70'
                 }`}
               >
                 <div>
                   <button
                     type="button"
                     onClick={() => handleFocusPin(dest)}
-                    className="relative block h-44 w-full cursor-pointer overflow-hidden text-left"
+                    className="relative block h-52 w-full cursor-pointer overflow-hidden text-left sm:h-56"
                   >
                     <img
                       src={dest.heroImage.src}
                       alt={dest.name}
                       loading="lazy"
-                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      className={`h-full w-full object-cover transition-all duration-500 ${
+                        hasSwap ? 'group-hover:scale-105 group-hover:opacity-0' : 'group-hover:scale-105'
+                      }`}
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#0B241B] via-transparent to-black/25" />
-                    <span className="absolute left-3 top-3 rounded-full bg-[#071A14]/85 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#D4A853] backdrop-blur-sm">
-                      #{dest.order.toString().padStart(2, '0')}
+                    {hasSwap && (
+                      <img
+                        src={secondaryImg}
+                        alt={dest.gallery[1]?.caption ?? dest.name}
+                        loading="lazy"
+                        className="absolute inset-0 h-full w-full scale-105 object-cover opacity-0 transition-all duration-500 group-hover:scale-100 group-hover:opacity-100"
+                      />
+                    )}
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#0B241B] via-transparent to-black/30" />
+                    <span className="absolute left-3 top-3 rounded bg-[#C0FE04] px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#071A14]">
+                      #{dest.order.toString().padStart(2, '0')} · {dest.category.toUpperCase()}
                     </span>
-                    <span className="absolute bottom-2.5 right-3 rounded-full bg-black/55 px-2.5 py-0.5 font-mono text-[10px] text-white/90">
-                      {dest.gallery.length} {content.lang === 'en' ? 'photos' : 'ảnh'}
+                    <span className="absolute bottom-2.5 right-3 rounded-full bg-black/65 px-2.5 py-0.5 font-mono text-[10px] text-white/90">
+                      {hasSwap
+                        ? content.lang === 'en'
+                          ? `Hover Swap · ${dest.gallery.length} photos`
+                          : `Đổi ảnh · ${dest.gallery.length} ảnh`
+                        : `${dest.gallery.length} ${content.lang === 'en' ? 'photo' : 'ảnh'}`}
                     </span>
                   </button>
 
-                  <div className="p-4">
-                    <h3 className="font-display text-xl font-semibold leading-snug text-[#F7F4EB]">
+                  <div className="p-5">
+                    <div className="font-mono text-[10px] uppercase tracking-wider text-[#77B99D]">
+                      {dest.locationLabel}
+                    </div>
+                    <h3 className="mt-1 font-display text-2xl font-semibold leading-snug text-[#F7F4EB]">
                       {dest.name}
                     </h3>
-                    <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[#F4F1E8]/75">{dest.summary}</p>
+                    <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[#F4F1E8]/78 sm:text-sm">
+                      {dest.summary}
+                    </p>
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between border-t border-white/10 px-4 py-3">
+                <div className="flex items-center justify-between border-t border-white/10 px-5 py-3">
                   <button
                     type="button"
                     onClick={() => handleFocusPin(dest)}
-                    className="cursor-pointer font-mono text-[11px] uppercase tracking-wider text-[#77B99D] hover:text-[#D4A853]"
+                    className="cursor-pointer font-mono text-[11px] uppercase tracking-wider text-[#77B99D] hover:text-[#C0FE04]"
                   >
                     {content.lang === 'en' ? 'Locate on Map' : 'Định vị'}
                   </button>
                   <button
                     type="button"
                     onClick={() => onSelectDestination(dest.id)}
-                    className="cursor-pointer rounded-lg bg-white/10 px-3 py-1.5 text-xs font-semibold text-[#F7F4EB] transition hover:bg-[#D4A853] hover:text-[#071A14]"
+                    className="cursor-pointer rounded-lg bg-white/10 px-3.5 py-1.5 font-mono text-[11px] font-semibold uppercase text-[#F7F4EB] transition hover:bg-[#C0FE04] hover:text-[#071A14]"
                   >
-                    {content.lang === 'en' ? 'Full Guide' : 'Chi tiết'}
+                    {content.lang === 'en' ? 'Full Guide ↗' : 'Chi tiết ↗'}
                   </button>
                 </div>
               </article>

@@ -1,10 +1,13 @@
 import React, { useEffect, useState } from 'react';
+import Lenis from 'lenis';
 import { getSiteContent, type Language, type MediaAsset, type TourPackage } from './data';
-import { Navbar } from './components/Navbar';
+import { Navbar, type ThemeMode } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
+import { SvgRouteSignature } from './components/SvgRouteSignature';
 import { OverviewSection } from './components/OverviewSection';
 import { DestinationsSection } from './components/DestinationsSection';
 import { CultureSection } from './components/CultureSection';
+import { WarpTunnelSection } from './components/WarpTunnelSection';
 import { ToursSection } from './components/ToursSection';
 import { ServicesSection } from './components/ServicesSection';
 import { AboutContactSection } from './components/AboutContactSection';
@@ -12,12 +15,17 @@ import { Footer } from './components/Footer';
 import { PhotoLightbox } from './components/PhotoLightbox';
 import { SearchModal } from './components/SearchModal';
 import { TripPlannerDrawer, type PlannerDraft } from './components/TripPlannerDrawer';
+import { ArchitecturalHud } from './components/ArchitecturalHud';
+import { soundEngine } from './utils/soundEngine';
 
 export const App: React.FC = () => {
   const [lang, setLang] = useState<Language>(() => {
     const saved = window.localStorage.getItem('bh-lang');
     return saved === 'vi' ? 'vi' : 'en';
   });
+
+  const [themeMode, setThemeMode] = useState<ThemeMode>('night');
+  const [soundPlaying, setSoundPlaying] = useState(false);
 
   const content = getSiteContent(lang);
 
@@ -39,6 +47,28 @@ export const App: React.FC = () => {
     estTotalVnd: defaultTour.pricePerPersonLabel,
   });
 
+  // Lenis buttery smooth scroll setup
+  useEffect(() => {
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return;
+
+    const lenis = new Lenis({
+      duration: 1.15,
+      smoothWheel: true,
+    });
+    let rafId = 0;
+    const raf = (time: number) => {
+      lenis.raf(time);
+      rafId = window.requestAnimationFrame(raf);
+    };
+    rafId = window.requestAnimationFrame(raf);
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      lenis.destroy();
+    };
+  }, []);
+
   useEffect(() => {
     document.documentElement.lang = lang;
     window.localStorage.setItem('bh-lang', lang);
@@ -54,6 +84,15 @@ export const App: React.FC = () => {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
+
+  const handleToggleTheme = () => {
+    setThemeMode((prev) => (prev === 'night' ? 'mist' : 'night'));
+  };
+
+  const handleToggleSound = () => {
+    const next = soundEngine.toggle();
+    setSoundPlaying(next);
+  };
 
   const handleOpenLightbox = (images: MediaAsset[], index: number) => {
     setLightboxImages(images);
@@ -85,18 +124,28 @@ export const App: React.FC = () => {
   };
 
   return (
-    <div className="min-h-dvh bg-[#071A14]">
+    <div
+      className={`min-h-dvh transition-colors duration-500 ${
+        themeMode === 'mist' ? 'bg-[#F7F4EB]' : 'bg-[#071A14]'
+      }`}
+    >
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[2000] focus:rounded-xl focus:bg-[#D4A853] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[#071A14]"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[2000] focus:rounded-xl focus:bg-[#C0FE04] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[#071A14]"
       >
         {lang === 'en' ? 'Skip to main content' : 'Chuyển tới nội dung chính'}
       </a>
 
+      <ArchitecturalHud lang={lang} />
+
       <Navbar
         content={content}
         lang={lang}
+        themeMode={themeMode}
+        soundPlaying={soundPlaying}
         onToggleLang={setLang}
+        onToggleTheme={handleToggleTheme}
+        onToggleSound={handleToggleSound}
         onOpenSearch={() => setSearchOpen(true)}
         onOpenPlanner={() => {
           const active =
@@ -113,6 +162,7 @@ export const App: React.FC = () => {
 
       <main id="main-content">
         <HeroSection content={content} />
+        <SvgRouteSignature lang={lang} themeMode={themeMode} />
         <OverviewSection content={content} onOpenLightbox={handleOpenLightbox} />
         <DestinationsSection
           content={content}
@@ -121,6 +171,7 @@ export const App: React.FC = () => {
           onOpenLightbox={handleOpenLightbox}
         />
         <CultureSection content={content} onOpenLightbox={handleOpenLightbox} />
+        <WarpTunnelSection lang={lang} />
         <ToursSection
           content={content}
           selectedTourId={selectedTourId}
