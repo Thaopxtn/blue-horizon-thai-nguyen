@@ -1,0 +1,9 @@
+node_modules
+dist
+.DS_Store
+*.local
+src/data/extracted_raw.json
+THAI NGUYEN FINAL TOUR.docx
+.agents
+scripts/
+

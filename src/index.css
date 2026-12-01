@@ -1,0 +1,120 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+@theme {
+  --font-display: "Cormorant Garamond", "Playfair Display", Georgia, serif;
+  --font-serif-editorial: "Playfair Display", "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --color-canopy: #071A14;
+  --color-emerald-deep: #0F2D23;
+  --color-emerald-mid: #164032;
+  --color-jade: #2A7B76;
+  --color-horizon: #1E5B70;
+  --color-ivory: #F7F4EB;
+  --color-mist: #EFEAD8;
+  --color-gold: #D4A853;
+  --color-gold-deep: #9E7426;
+  --color-ink: #13221C;
+  --color-ink-muted: #465B52;
+}
+
+:root {
+  color-scheme: dark light;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-family: var(--font-sans);
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  overflow-x: clip;
+  background-color: #071A14;
+  color: #F4F1E8;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Custom Editorial Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #071A14;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(212, 168, 83, 0.35);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(212, 168, 83, 0.65);
+}
+
+/* Accessible visible focus rings */
+:focus-visible {
+  outline: 2px solid #D4A853;
+  outline-offset: 3px;
+}
+
+/* Custom subtle grain texture overlay */
+.tea-grain {
+  background-image: radial-gradient(rgba(212, 168, 83, 0.08) 1px, transparent 0);
+  background-size: 28px 28px;
+}
+
+/* Topographic SVG pattern utility */
+.topo-surface {
+  background-color: #092019;
+  background-image:
+    radial-gradient(ellipse at 20% 20%, rgba(42, 123, 118, 0.22) 0%, transparent 55%),
+    radial-gradient(ellipse at 85% 75%, rgba(212, 168, 83, 0.14) 0%, transparent 50%);
+}
+
+/* Leaflet editorial styling */
+.leaflet-container {
+  font-family: var(--font-sans) !important;
+  background: #0a221a !important;
+}
+
+.leaflet-popup-content-wrapper {
+  background: #0F2D23 !important;
+  color: #F7F4EB !important;
+  border: 1px solid rgba(212, 168, 83, 0.35);
+  border-radius: 16px !important;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45) !important;
+  padding: 4px !important;
+}
+
+.leaflet-popup-tip {
+  background: #0F2D23 !important;
+  border: 1px solid rgba(212, 168, 83, 0.25);
+}
+
+.leaflet-popup-close-button {
+  color: #D4A853 !important;
+  font-size: 18px !important;
+  padding: 6px 8px !important;
+}
+
+.bh-pin-marker {
+  background: transparent;
+  border: none;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
