@@ -55,7 +55,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ content, themeMode }) 
   return (
     <section
       id="top"
-      className={`relative flex min-h-dvh flex-col justify-between overflow-hidden pt-20 pb-8 sm:pt-24 sm:pb-10 transition-colors duration-500 ${
+      className={`relative flex min-h-dvh flex-col justify-between overflow-hidden pt-20 pb-8 sm:pt-24 sm:pb-10 transition-colors duration-200 ${
         isDark ? 'bg-[#0b0e10] text-white' : 'bg-[#f2efe6] text-[#0f1111]'
       }`}
     >

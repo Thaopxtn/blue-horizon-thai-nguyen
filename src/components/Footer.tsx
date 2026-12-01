@@ -42,7 +42,7 @@ export const Footer: React.FC<FooterProps> = ({ content, lang, onToggleLang }) =
         </div>
       </div>
 
-      <div className="mx-auto mt-8 max-w-7xl border-t border-line px-4 pt-6 text-center font-mono-2 text-[11px] uppercase tracking-wider text-l3 sm:px-6 lg:px-8">
+      <div className="mx-auto mt-8 max-w-7xl border-t border-line px-4 pt-6 text-center font-mono text-[11px] uppercase tracking-wider text-l3 sm:px-6 lg:px-8">
         {content.aboutContact.footerCopyright}
       </div>
     </footer>

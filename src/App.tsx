@@ -143,7 +143,7 @@ export const App: React.FC = () => {
 
   return (
     <div
-      className={`min-h-dvh transition-colors duration-500 ${
+      className={`min-h-dvh transition-colors duration-200 ${
         themeMode === 'mist' ? 'bg-[#FBFAF4] text-[#0F1111]' : 'bg-[#0F1111] text-white'
       }`}
     >

@@ -113,7 +113,7 @@ body {
   overflow-x: clip;
   background-color: var(--background-1);
   color: var(--label-1);
-  transition: background-color 320ms ease, color 320ms ease;
+  transition: background-color 200ms ease, color 200ms ease;
 }
 
 ::selection {

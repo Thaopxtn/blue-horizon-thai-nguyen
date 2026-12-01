@@ -73,7 +73,7 @@ export const SvgRouteSignature: React.FC<SvgRouteSignatureProps> = ({ lang, them
     <section
       id="bio"
       ref={sectionRef}
-      className={`relative border-y transition-colors duration-500 py-20 sm:py-28 ${
+      className={`relative border-y transition-colors duration-200 py-20 sm:py-28 ${
         isDark
           ? 'border-white/10 bg-[#0F1111] text-white'
           : 'border-black/10 bg-[#FBFAF4] text-[#0F1111]'

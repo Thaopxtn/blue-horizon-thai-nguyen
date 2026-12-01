@@ -159,7 +159,7 @@ export const DestinationsSection: React.FC<DestinationsSectionProps> = ({
     destinationsSection.items[0];
 
   return (
-    <section id="destinations" className="topo-surface relative py-20 text-l1 transition-colors duration-500 sm:py-28">
+    <section id="destinations" className="topo-surface relative py-20 text-l1 transition-colors duration-200 sm:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="max-w-3xl">
           <span className="font-mono-2 text-[11px] uppercase tracking-[0.22em] text-lime-adaptive">
