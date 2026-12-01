@@ -85,9 +85,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ content, themeMode }) 
         />
       </div>
 
-      {/* Cloned WebGL Stage: 3D Chromatic Glass "xin chào" + cursor.glb + 12 real falling/burst stickers + #C0FE04 dot-matrix trail */}
+      {/* Cloned WebGL Stage: 3D Chromatic Glass "thai nguyen"/"xin chào" + cursor.glb + FluidPush wake + 12 real stickers */}
       <div className="absolute inset-0 z-10">
-        <WebGLStage themeMode={themeMode} />
+        <WebGLStage themeMode={themeMode} lang={content.lang} />
       </div>
 
       {/* Top Subtle Eyebrow & Interactive Hint */}

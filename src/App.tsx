@@ -19,10 +19,7 @@ import { ArchitecturalHud } from './components/ArchitecturalHud';
 import { soundEngine } from './utils/soundEngine';
 
 export const App: React.FC = () => {
-  const [lang, setLang] = useState<Language>(() => {
-    const saved = window.localStorage.getItem('bh-lang');
-    return saved === 'vi' ? 'vi' : 'en';
-  });
+  const [lang, setLang] = useState<Language>('en');
 
   const [themeMode, setThemeMode] = useState<ThemeMode>('night');
   const [soundPlaying, setSoundPlaying] = useState(false);

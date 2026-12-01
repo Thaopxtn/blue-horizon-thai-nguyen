@@ -65,7 +65,7 @@ export const AboutContactSection: React.FC<AboutContactSectionProps> = ({ conten
         {/* Monumental 3D Glass ("Vạn sự như ý" cnt.gltf) + 3-Row Contact Banner */}
         <div className="relative mb-16 overflow-hidden rounded-3xl border border-line bg-[#0b0e10] px-6 py-16 text-center text-white shadow-2xl sm:px-14 sm:py-24">
           <div className="pointer-events-none absolute inset-0 z-0 opacity-85">
-            <FooterCntStage isDark />
+            <FooterCntStage isDark lang={content.lang} />
           </div>
           <div className="relative z-10">
             <div className="font-mono-2 text-[11px] uppercase tracking-[0.26em] text-[#C0FE04]">

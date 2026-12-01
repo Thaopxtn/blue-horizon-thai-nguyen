@@ -1,13 +1,24 @@
 import React, { useEffect, useRef } from 'react';
 import * as THREE from 'three';
+import type { Language } from '../data';
 import { createGlassMaterial, loadMergedCenteredGltf } from '../utils/glassShader';
 
 interface FooterCntStageProps {
   isDark?: boolean;
+  lang?: Language;
 }
 
-export const FooterCntStage: React.FC<FooterCntStageProps> = ({ isDark = true }) => {
+export const FooterCntStage: React.FC<FooterCntStageProps> = ({ isDark = true, lang = 'en' }) => {
   const hostRef = useRef<HTMLDivElement | null>(null);
+  const langRef = useRef<Language>(lang);
+  langRef.current = lang;
+  const enMeshRef = useRef<THREE.Mesh | null>(null);
+  const viMeshRef = useRef<THREE.Mesh | null>(null);
+
+  useEffect(() => {
+    if (enMeshRef.current) enMeshRef.current.visible = lang === 'en';
+    if (viMeshRef.current) viMeshRef.current.visible = lang === 'vi';
+  }, [lang]);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -34,7 +45,6 @@ export const FooterCntStage: React.FC<FooterCntStageProps> = ({ isDark = true })
     const bgScene = new THREE.Scene();
     bgScene.background = new THREE.Color(isDark ? '#0b0e10' : '#efede7');
 
-    // Subtle refraction glow backdrop for "Vạn sự như ý" calligraphy sculpture
     const glowCanvas = document.createElement('canvas');
     glowCanvas.width = 128;
     glowCanvas.height = 128;
@@ -66,29 +76,36 @@ export const FooterCntStage: React.FC<FooterCntStageProps> = ({ isDark = true })
     });
 
     const glassScene = new THREE.Scene();
-    let cntMesh: THREE.Mesh | null = null;
-    let cntMat: THREE.ShaderMaterial | null = null;
+    const mats: THREE.ShaderMaterial[] = [];
+    const geos: THREE.BufferGeometry[] = [];
     let disposed = false;
 
-    void loadMergedCenteredGltf('model/cnt.gltf').then((res) => {
-      if (disposed || !res) return;
-      const mat = createGlassMaterial({
-        isDark,
-        tintA: '#FFFFFF',
-        tintB: '#009dff',
-        yRange: res.yRange,
-        loop: 3,
-      });
-      mat.uniforms.uTexture.value = envTarget.texture;
-      mat.uniforms.uScreenResolutionPx.value.set(width * dpr, height * dpr);
-      cntMat = mat;
+    const loadVariant = (url: string, visible: boolean, ref: React.MutableRefObject<THREE.Mesh | null>) => {
+      void loadMergedCenteredGltf(url).then((res) => {
+        if (disposed || !res) return;
+        geos.push(res.geometry);
+        const mat = createGlassMaterial({
+          isDark,
+          tintA: '#FFFFFF',
+          tintB: '#009dff',
+          yRange: res.yRange,
+          loop: 3,
+        });
+        mat.uniforms.uTexture.value = envTarget.texture;
+        mat.uniforms.uScreenResolutionPx.value.set(width * dpr, height * dpr);
+        mats.push(mat);
 
-      const mesh = new THREE.Mesh(res.geometry, mat);
-      const scale = width < 640 ? 13 : 18;
-      mesh.scale.set(scale, scale, scale);
-      cntMesh = mesh;
-      glassScene.add(mesh);
-    });
+        const mesh = new THREE.Mesh(res.geometry, mat);
+        const scale = width < 640 ? 13 : 18;
+        mesh.scale.set(scale, scale, scale);
+        mesh.visible = visible;
+        ref.current = mesh;
+        glassScene.add(mesh);
+      });
+    };
+
+    loadVariant('model/blue_horizon.gltf', langRef.current === 'en', enMeshRef);
+    loadVariant('model/cnt.gltf', langRef.current === 'vi', viMeshRef);
 
     const onResize = () => {
       if (!host) return;
@@ -100,7 +117,7 @@ export const FooterCntStage: React.FC<FooterCntStageProps> = ({ isDark = true })
       envTarget.setSize(Math.max(1, Math.floor(w * d)), Math.max(1, Math.floor(h * d)));
       camera.aspect = w / Math.max(h, 1);
       camera.updateProjectionMatrix();
-      cntMat?.uniforms.uScreenResolutionPx.value.set(w * d, h * d);
+      mats.forEach((m) => m.uniforms.uScreenResolutionPx.value.set(w * d, h * d));
     };
     window.addEventListener('resize', onResize);
 
@@ -108,14 +125,15 @@ export const FooterCntStage: React.FC<FooterCntStageProps> = ({ isDark = true })
     const render = (now: number) => {
       rafId = window.requestAnimationFrame(render);
       const t = now * 0.001;
-      if (cntMesh && !prefersReduced) {
-        cntMesh.rotation.y = Math.sin(t * 0.55) * 0.32;
-        cntMesh.rotation.x = Math.cos(t * 0.4) * 0.08;
-        cntMesh.position.y = Math.sin(t * 1.1) * 0.25;
-      }
-      if (cntMat) {
-        cntMat.uniforms.uLight.value.set(Math.sin(t * 0.8) * 6, 4 + Math.cos(t * 0.6) * 3, 1.5);
-      }
+      [enMeshRef.current, viMeshRef.current].forEach((m) => {
+        if (!m || prefersReduced) return;
+        m.rotation.y = Math.sin(t * 0.55) * 0.32;
+        m.rotation.x = Math.cos(t * 0.4) * 0.08;
+        m.position.y = Math.sin(t * 1.1) * 0.25;
+      });
+      mats.forEach((m) => {
+        m.uniforms.uLight.value.set(Math.sin(t * 0.8) * 6, 4 + Math.cos(t * 0.6) * 3, 1.5);
+      });
       renderer.setRenderTarget(envTarget);
       renderer.clear();
       renderer.render(bgScene, camera);
@@ -135,7 +153,8 @@ export const FooterCntStage: React.FC<FooterCntStageProps> = ({ isDark = true })
       window.removeEventListener('resize', onResize);
       envTarget.dispose();
       glowTex.dispose();
-      cntMat?.dispose();
+      geos.forEach((g) => g.dispose());
+      mats.forEach((m) => m.dispose());
       renderer.dispose();
       if (renderer.domElement.parentNode === host) {
         host.removeChild(renderer.domElement);

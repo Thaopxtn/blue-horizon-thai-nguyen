@@ -1,14 +1,17 @@
 import React, { useEffect, useRef } from 'react';
 import * as THREE from 'three';
+import type { Language } from '../data';
 import type { ThemeMode } from './Navbar';
 import {
   applyThemeToGlassUniforms,
   createGlassMaterial,
   loadMergedCenteredGltf,
 } from '../utils/glassShader';
+import { FluidPushSolver } from '../utils/fluidPushPass';
 
 interface WebGLStageProps {
   themeMode: ThemeMode;
+  lang: Language;
 }
 
 const STICKER_URLS = Array.from(
@@ -16,103 +19,48 @@ const STICKER_URLS = Array.from(
   (_, i) => `sticker_img/s_${String(i + 1).padStart(2, '0')}.png`
 );
 
-const DOT_MATRIX_VERT = `
-varying vec2 vUv;
-void main() {
-  vUv = uv;
-  gl_Position = vec4(position.xy, 0.0, 1.0);
-}
-`;
-
-// Cloned from s1 DotMatrixHalftoneOverlay + cI #C0FE04 pixel pointer dot trail
-const DOT_MATRIX_FRAG = `
-precision highp float;
-
-varying vec2 vUv;
-
-uniform vec3 uColor;
-uniform float uOpacity;
-uniform float uPixelSize;
-uniform float uRadiusScale;
-uniform vec2 uResolution;
-
-uniform vec2 uTrail[14];
-uniform float uTrailStrength[14];
-uniform float uPointerPixelSize;
-uniform vec3 uPointerColor;
-
-float cellEquals(vec2 a, vec2 b) {
-  vec2 d = abs(a - b);
-  return 1.0 - step(0.5, max(d.x, d.y));
-}
-
-void main() {
-  float a = clamp(uOpacity, 0.0, 1.0);
-  vec2 safeRes = max(uResolution, vec2(1.0));
-
-  vec2 normCell = max(vec2(uPixelSize) / safeRes, vec2(1e-6));
-  vec2 cellUV = fract(vUv / normCell);
-  float dist = distance(cellUV, vec2(0.5));
-  float aa = max(fwidth(dist) * 1.5, 0.002);
-  float dotMask = smoothstep(uRadiusScale * a, uRadiusScale * a - aa, dist);
-
-  // Pixel pointer dot trail in #C0FE04 (cI shader)
-  vec2 ptrCellSize = max(vec2(uPointerPixelSize) / safeRes, vec2(1e-6));
-  vec2 ptrCellId = floor(vUv / ptrCellSize);
-  vec2 ptrCellUV = fract(vUv / ptrCellSize);
-  float highlight = 0.0;
-  for (int i = 0; i < 14; i++) {
-    vec2 targetCell = floor(uTrail[i] / ptrCellSize);
-    float same = cellEquals(ptrCellId, targetCell);
-    highlight = max(highlight, same * clamp(uTrailStrength[i], 0.0, 1.0));
-  }
-  float ptrDist = distance(ptrCellUV, vec2(0.5));
-  float ptrAa = max(fwidth(ptrDist) * 1.5, 0.002);
-  float ptrCircle = smoothstep(0.68, 0.68 - ptrAa, ptrDist) * highlight * 0.9;
-
-  vec3 outRgb = mix(uColor, uPointerColor, ptrCircle);
-  float outAlpha = max(dotMask * 0.24, ptrCircle);
-
-  gl_FragColor = vec4(outRgb, outAlpha);
-}
-`;
-
 interface StickerParticle {
   x: number;
   y: number;
   z: number;
-  fallSpeed: number;
+  vx: number;
+  vy: number;
   rot: number;
   rotSpeed: number;
   scale: number;
   windPhase: number;
   windAmp: number;
-  atlasIndex: number;
-  active: boolean;
+  isBurst: boolean;
 }
 
-export const WebGLStage: React.FC<WebGLStageProps> = ({ themeMode }) => {
+export const WebGLStage: React.FC<WebGLStageProps> = ({ themeMode, lang }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const themeRef = useRef<ThemeMode>(themeMode);
   themeRef.current = themeMode;
+  const langRef = useRef<Language>(lang);
+  langRef.current = lang;
 
   const glassMaterialsRef = useRef<THREE.ShaderMaterial[]>([]);
-  const overlayMatRef = useRef<THREE.ShaderMaterial | null>(null);
+  const fluidSolverRef = useRef<FluidPushSolver | null>(null);
   const bgSceneRef = useRef<THREE.Scene | null>(null);
-  const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
+  const heroGroupEnRef = useRef<THREE.Group | null>(null);
+  const heroGroupViRef = useRef<THREE.Group | null>(null);
 
   useEffect(() => {
     const isDark = themeMode === 'night';
     glassMaterialsRef.current.forEach((mat) => {
       applyThemeToGlassUniforms(mat, isDark, '#64c3ff', '#8e9dc4');
     });
-    if (overlayMatRef.current) {
-      overlayMatRef.current.uniforms.uColor.value.set(isDark ? '#0F1111' : '#FBFAF4');
-    }
+    fluidSolverRef.current?.setTheme(isDark);
     if (bgSceneRef.current) {
       bgSceneRef.current.background = new THREE.Color(isDark ? '#0b0e10' : '#f2efe6');
     }
   }, [themeMode]);
+
+  useEffect(() => {
+    if (heroGroupEnRef.current) heroGroupEnRef.current.visible = lang === 'en';
+    if (heroGroupViRef.current) heroGroupViRef.current.visible = lang === 'vi';
+  }, [lang]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -129,10 +77,8 @@ export const WebGLStage: React.FC<WebGLStageProps> = ({ themeMode }) => {
     renderer.setSize(width, height);
     renderer.setClearColor(0x000000, 0);
     container.appendChild(renderer.domElement);
-    rendererRef.current = renderer;
 
-    // Camera matching cK from lethao bundle: horizontal FOV 60deg desktop / 38deg mobile, z=25
-    const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 140);
+    const camera = new THREE.PerspectiveCamera(45, width / Math.max(height, 1), 0.1, 140);
     const updateCameraProjection = (w: number, h: number) => {
       const aspect = Math.max(w / Math.max(h, 1), 0.1);
       const hFov = w >= 1024 ? 60 : 42;
@@ -144,32 +90,36 @@ export const WebGLStage: React.FC<WebGLStageProps> = ({ themeMode }) => {
     updateCameraProjection(width, height);
     camera.position.set(0, 0, 25);
 
-    // Offscreen FBO target for true background refraction through hello.gltf & cursor.glb
-    const rtWidth = Math.max(1, Math.floor(width * Math.min(dpr, 1.5)));
-    const rtHeight = Math.max(1, Math.floor(height * Math.min(dpr, 1.5)));
-    const envTarget = new THREE.WebGLRenderTarget(rtWidth, rtHeight, {
+    const rtW = Math.max(1, Math.floor(width * Math.min(dpr, 1.5)));
+    const rtH = Math.max(1, Math.floor(height * Math.min(dpr, 1.5)));
+    const envTarget = new THREE.WebGLRenderTarget(rtW, rtH, {
       minFilter: THREE.LinearFilter,
       magFilter: THREE.LinearFilter,
       format: THREE.RGBAFormat,
     });
+    const sceneTarget = new THREE.WebGLRenderTarget(
+      Math.max(1, Math.floor(width * dpr)),
+      Math.max(1, Math.floor(height * dpr)),
+      {
+        minFilter: THREE.LinearFilter,
+        magFilter: THREE.LinearFilter,
+        format: THREE.RGBAFormat,
+      }
+    );
 
-    // Background scene (stickers + volumetric cyan/lime/horizon glows for glass refraction)
     const isDarkInit = themeRef.current === 'night';
     const bgScene = new THREE.Scene();
     bgScene.background = new THREE.Color(isDarkInit ? '#0b0e10' : '#f2efe6');
     bgSceneRef.current = bgScene;
 
     const glassScene = new THREE.Scene();
-    const overlayScene = new THREE.Scene();
-    const orthoCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 
-    // Subtle glowing light orbs inside bgScene so hello.gltf glass refracts vivid spectrum colors
-    const orbGroup = new THREE.Group();
-    const orbSpecs: Array<{ pos: [number, number, number]; scale: number; color: string; opacity: number }> = [
-      { pos: [-8, 3, -9], scale: 11, color: '#009dff', opacity: 0.55 },
-      { pos: [9, -2, -10], scale: 10, color: '#c0fe04', opacity: 0.42 },
-      { pos: [0, 5, -12], scale: 13, color: '#64c3ff', opacity: 0.45 },
-    ];
+    // FluidPushSolver (exact 7-pass Navier-Stokes + #C0FE04 pixel pointer trail from cO/cI)
+    const fluidSolver = new FluidPushSolver(isDarkInit);
+    fluidSolver.setSize(width, height, dpr);
+    fluidSolverRef.current = fluidSolver;
+
+    // Subtle refraction glow orbs inside bgScene
     const orbCanvas = document.createElement('canvas');
     orbCanvas.width = 128;
     orbCanvas.height = 128;
@@ -182,24 +132,29 @@ export const WebGLStage: React.FC<WebGLStageProps> = ({ themeMode }) => {
     oCtx.fillRect(0, 0, 128, 128);
     const orbTex = new THREE.CanvasTexture(orbCanvas);
 
-    orbSpecs.forEach((o) => {
-      const mat = new THREE.SpriteMaterial({
-        map: orbTex,
-        color: o.color,
-        transparent: true,
-        opacity: o.opacity,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false,
-      });
-      const sprite = new THREE.Sprite(mat);
-      sprite.position.set(...o.pos);
-      sprite.scale.set(o.scale, o.scale, 1);
-      orbGroup.add(sprite);
+    [
+      { pos: [-8, 3.5, -9] as [number, number, number], scale: 12, color: '#009dff', opacity: 0.58 },
+      { pos: [9, -1.5, -10] as [number, number, number], scale: 11, color: '#c0fe04', opacity: 0.44 },
+      { pos: [0, 5.5, -12] as [number, number, number], scale: 14, color: '#64c3ff', opacity: 0.48 },
+    ].forEach((o) => {
+      const sp = new THREE.Sprite(
+        new THREE.SpriteMaterial({
+          map: orbTex,
+          color: o.color,
+          transparent: true,
+          opacity: o.opacity,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+        })
+      );
+      sp.position.set(...o.pos);
+      sp.scale.set(o.scale, o.scale, 1);
+      bgScene.add(sp);
     });
-    bgScene.add(orbGroup);
 
-    // 1. StickerParticleSystem (InstancedMesh atlas packing all 12 real sticker_img/s_*.png!)
-    const totalStickers = 24;
+    // 1. StickerParticleSystem (32 GPU-instanced falling + fountain burst stickers)
+    const ambientCount = 12;
+    const totalStickers = 32;
     const cols = 4;
     const rows = 3;
     const cellSize = 256;
@@ -218,27 +173,24 @@ export const WebGLStage: React.FC<WebGLStageProps> = ({ themeMode }) => {
       const sIdx = i % STICKER_URLS.length;
       const c = sIdx % cols;
       const r = Math.floor(sIdx / cols);
-      // Canvas Y=0 is top, UV v=0 is bottom -> invert row
-      const u = c / cols;
-      const v = 1 - (r + 1) / rows;
-      uvRects[i * 4] = u;
-      uvRects[i * 4 + 1] = v;
+      uvRects[i * 4] = c / cols;
+      uvRects[i * 4 + 1] = 1 - (r + 1) / rows;
       uvRects[i * 4 + 2] = 1 / cols;
       uvRects[i * 4 + 3] = 1 / rows;
 
-      const isambient = i < 12;
+      const isAmbient = i < ambientCount;
       particles.push({
         x: (Math.random() - 0.5) * (isMobile ? 16 : 32),
-        y: isambient ? 20 - Math.random() * 40 : -999,
+        y: isAmbient ? 20 - Math.random() * 40 : -999,
         z: -6 + (Math.random() - 0.5) * 4,
-        fallSpeed: 1.8 * (0.6 + Math.random() * 0.8),
+        vx: 0,
+        vy: isAmbient ? -(1.4 + Math.random() * 1.1) : 0,
         rot: Math.random() * Math.PI * 2,
-        rotSpeed: (Math.random() - 0.5) * 1.6,
-        scale: isMobile ? 1.15 : 1.45,
+        rotSpeed: (Math.random() - 0.5) * 1.8,
+        scale: isMobile ? 1.25 : 1.6,
         windPhase: Math.random() * Math.PI * 2,
-        windAmp: 0.3 + Math.random() * 1.8,
-        atlasIndex: sIdx,
-        active: isambient,
+        windAmp: 0.35 + Math.random() * 1.7,
+        isBurst: !isAmbient,
       });
     }
     stickerPlane.setAttribute('uvRect', new THREE.InstancedBufferAttribute(uvRects, 4));
@@ -259,7 +211,7 @@ export const WebGLStage: React.FC<WebGLStageProps> = ({ themeMode }) => {
         varying vec2 vAtlasUv;
         void main() {
           vec4 color = texture2D(map, vAtlasUv);
-          if (color.a < 0.01) discard;
+          if (color.a < 0.02) discard;
           gl_FragColor = color;
         }
       `,
@@ -280,50 +232,56 @@ export const WebGLStage: React.FC<WebGLStageProps> = ({ themeMode }) => {
         const c = idx % cols;
         const r = Math.floor(idx / cols);
         atlasCtx.clearRect(c * cellSize, r * cellSize, cellSize, cellSize);
-        const pad = 12;
+        const pad = 10;
         atlasCtx.drawImage(img, c * cellSize + pad, r * cellSize + pad, cellSize - pad * 2, cellSize - pad * 2);
         atlasTexture.needsUpdate = true;
       };
       img.src = url;
     });
 
-    // 2. Load real 3D GLTF Typography ("hello.gltf" = "xin chào") + 3D Cursor Star ("cursor.glb")
-    let helloMesh: THREE.Mesh | null = null;
-    let helloPivot: THREE.Group | null = null;
-    let cursorMesh: THREE.Mesh | null = null;
-    let cursorPivot: THREE.Group | null = null;
-
+    // 2. Bilingual 3D Glass Calligraphy ("thai nguyen" EN default / "xin chào" VI) + Cursor Star
     const glassMats: THREE.ShaderMaterial[] = [];
+    let cursorPivot: THREE.Group | null = null;
+    let cursorMesh: THREE.Mesh | null = null;
+    const geometriesToDispose: THREE.BufferGeometry[] = [];
 
-    void loadMergedCenteredGltf('model/hello.gltf').then((res) => {
-      if (disposed || !res) return;
-      const mat = createGlassMaterial({
-        isDark: themeRef.current === 'night',
-        tintA: '#64c3ff',
-        tintB: '#8e9dc4',
-        yRange: res.yRange,
-        loop: 3,
+    const mountHeroModel = (url: string, visible: boolean, targetRef: React.MutableRefObject<THREE.Group | null>) => {
+      void loadMergedCenteredGltf(url).then((res) => {
+        if (disposed || !res) return;
+        geometriesToDispose.push(res.geometry);
+        const mat = createGlassMaterial({
+          isDark: themeRef.current === 'night',
+          tintA: '#64c3ff',
+          tintB: '#8e9dc4',
+          yRange: res.yRange,
+          loop: 3,
+        });
+        mat.uniforms.uTexture.value = envTarget.texture;
+        mat.uniforms.uScreenResolutionPx.value.set(width * dpr, height * dpr);
+        glassMats.push(mat);
+        glassMaterialsRef.current = glassMats;
+
+        const mesh = new THREE.Mesh(res.geometry, mat);
+        const s = isMobile ? 12.5 : 17.8;
+        mesh.scale.set(s, s, s);
+
+        const pivot = new THREE.Group();
+        pivot.visible = visible;
+        pivot.position.set(-0.1, isMobile ? 3.1 : 2.9, 2);
+        pivot.rotation.set(0, THREE.MathUtils.degToRad(4), 0);
+        pivot.add(mesh);
+
+        targetRef.current = pivot;
+        glassScene.add(pivot);
       });
-      mat.uniforms.uTexture.value = envTarget.texture;
-      mat.uniforms.uScreenResolutionPx.value.set(width * dpr, height * dpr);
-      glassMats.push(mat);
-      glassMaterialsRef.current = glassMats;
+    };
 
-      const mesh = new THREE.Mesh(res.geometry, mat);
-      const s = isMobile ? 12.5 : 17.5;
-      mesh.scale.set(s, s, s);
-      const pivot = new THREE.Group();
-      pivot.position.set(-0.1, isMobile ? 3.1 : 2.9, 2);
-      pivot.rotation.set(0, THREE.MathUtils.degToRad(4), 0);
-      pivot.add(mesh);
-
-      helloMesh = mesh;
-      helloPivot = pivot;
-      glassScene.add(pivot);
-    });
+    mountHeroModel('model/thai_nguyen.gltf', langRef.current === 'en', heroGroupEnRef);
+    mountHeroModel('model/hello.gltf', langRef.current === 'vi', heroGroupViRef);
 
     void loadMergedCenteredGltf('model/cursor.glb').then((res) => {
       if (disposed || !res) return;
+      geometriesToDispose.push(res.geometry);
       const mat = createGlassMaterial({
         isDark: themeRef.current === 'night',
         tintA: '#009dff',
@@ -339,6 +297,7 @@ export const WebGLStage: React.FC<WebGLStageProps> = ({ themeMode }) => {
       const mesh = new THREE.Mesh(res.geometry, mat);
       const s = isMobile ? 0.11 : 0.14;
       mesh.scale.set(s, s, s);
+
       const pivot = new THREE.Group();
       pivot.position.set(isMobile ? 4.4 : 11.2, isMobile ? 1.0 : 0.8, -2);
       pivot.rotation.set(0, 0, THREE.MathUtils.degToRad(45));
@@ -349,66 +308,67 @@ export const WebGLStage: React.FC<WebGLStageProps> = ({ themeMode }) => {
       glassScene.add(pivot);
     });
 
-    // 3. CRT Dot-Matrix Halftone + Pointer Dot Trail overlay (s1 + cI)
-    const trail = Array.from({ length: 14 }, () => new THREE.Vector2(0.5, 0.5));
-    const trailStrength = Array.from({ length: 14 }, () => 0);
-    const lastCell = new THREE.Vector2(-1, -1);
+    // Pointer tracking (FluidPush splats + Light sweep + Camera parallax + Sticker repel + Click Burst)
     const pointerUv = new THREE.Vector2(0.5, 0.5);
+    const prevPointerUv = new THREE.Vector2(0.5, 0.5);
     let pointerInside = false;
+    let deltaXNorm = 0;
+    let deltaYNorm = 0;
+    let burstCursor = ambientCount;
 
-    const overlayMat = new THREE.ShaderMaterial({
-      uniforms: {
-        uColor: { value: new THREE.Color(isDarkInit ? '#0F1111' : '#FBFAF4') },
-        uOpacity: { value: 0.36 },
-        uPixelSize: { value: 6.0 },
-        uRadiusScale: { value: 0.72 },
-        uResolution: { value: new THREE.Vector2(width, height) },
-        uTrail: { value: trail },
-        uTrailStrength: { value: trailStrength },
-        uPointerPixelSize: { value: 16.0 },
-        uPointerColor: { value: new THREE.Color('#c0fe04') },
-      },
-      vertexShader: DOT_MATRIX_VERT,
-      fragmentShader: DOT_MATRIX_FRAG,
-      transparent: true,
-      depthTest: false,
-      depthWrite: false,
-    });
-    overlayMatRef.current = overlayMat;
-    const overlayQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), overlayMat);
-    overlayScene.add(overlayQuad);
-
-    // Click burst handler (spawns real stickers from click point in 3D space)
-    let burstCursor = 12;
     const onPointerMove = (e: PointerEvent) => {
       const rect = renderer.domElement.getBoundingClientRect();
       if (rect.width <= 0 || rect.height <= 0) return;
       const nx = (e.clientX - rect.left) / rect.width;
       const ny = 1.0 - (e.clientY - rect.top) / rect.height;
-      pointerInside = nx >= 0 && nx <= 1 && ny >= 0 && ny <= 1;
-      pointerUv.set(THREE.MathUtils.clamp(nx, 0, 1), THREE.MathUtils.clamp(ny, 0, 1));
+      const inside = nx >= 0 && nx <= 1 && ny >= 0 && ny <= 1;
+      if (inside) {
+        if (pointerInside) {
+          deltaXNorm = THREE.MathUtils.clamp((nx - prevPointerUv.x) * 1.4, -0.15, 0.15);
+          deltaYNorm = THREE.MathUtils.clamp((ny - prevPointerUv.y) * 1.4, -0.15, 0.15);
+        }
+        prevPointerUv.set(nx, ny);
+        pointerUv.set(nx, ny);
+      }
+      pointerInside = inside;
     };
 
     const onClick = (e: MouseEvent) => {
       if (prefersReduced) return;
-      const rect = renderer.domElement.getBoundingClientRect();
-      const nx = ((e.clientX - rect.left) / Math.max(rect.width, 1)) * 2 - 1;
-      const ny = -((e.clientY - rect.top) / Math.max(rect.height, 1)) * 2 + 1;
-      const worldX = nx * 12;
-      const worldY = ny * 7;
+      const target = e.target as HTMLElement | null;
+      if (target?.closest('button, a, input, select, textarea')) return;
 
-      for (let k = 0; k < 5; k++) {
-        const idx = 12 + ((burstCursor - 12 + k) % (totalStickers - 12));
+      const rect = renderer.domElement.getBoundingClientRect();
+      if (rect.height <= 0) return;
+      const nyCss = (e.clientY - rect.top) / rect.height;
+      if (nyCss < 0 || nyCss > 1) return;
+
+      const nx = ((e.clientX - rect.left) / Math.max(rect.width, 1)) * 2 - 1;
+      const ny = -nyCss * 2 + 1;
+      const worldX = nx * 12;
+      const worldY = ny * 7.5;
+
+      // Inject energetic fluid push wave on click
+      deltaXNorm = (Math.random() - 0.5) * 0.18;
+      deltaYNorm = 0.12;
+
+      // Erupt 7 custom stickers with upward/outward arc + gravity
+      for (let k = 0; k < 7; k++) {
+        const idx = ambientCount + ((burstCursor - ambientCount + k) % (totalStickers - ambientCount));
         const p = particles[idx];
-        p.active = true;
-        p.x = worldX + (Math.random() - 0.5) * 4;
-        p.y = worldY + (Math.random() - 0.5) * 3;
-        p.z = -4 + (Math.random() - 0.5) * 3;
-        p.fallSpeed = 2.6 + Math.random() * 1.4;
-        p.scale = (isMobile ? 1.2 : 1.5) * (0.9 + Math.random() * 0.3);
+        const angle = (k / 7) * Math.PI * 2 + (Math.random() - 0.5) * 0.5;
+        const speed = 3.2 + Math.random() * 4.5;
+        p.isBurst = true;
+        p.x = worldX + (Math.random() - 0.5) * 1.2;
+        p.y = worldY + (Math.random() - 0.5) * 1.0;
+        p.z = -3.5 + (Math.random() - 0.5) * 2.5;
+        p.vx = Math.cos(angle) * speed;
+        p.vy = Math.sin(angle) * speed * 0.65 + 4.2;
+        p.scale = (isMobile ? 1.25 : 1.55) * (0.85 + Math.random() * 0.35);
         p.rot = Math.random() * Math.PI * 2;
+        p.rotSpeed = (Math.random() - 0.5) * 5.2;
       }
-      burstCursor = 12 + ((burstCursor - 12 + 5) % (totalStickers - 12));
+      burstCursor = ambientCount + ((burstCursor - ambientCount + 7) % (totalStickers - ambientCount));
     };
 
     window.addEventListener('pointermove', onPointerMove, { passive: true });
@@ -426,12 +386,12 @@ export const WebGLStage: React.FC<WebGLStageProps> = ({ themeMode }) => {
         Math.max(1, Math.floor(w * Math.min(d, 1.5))),
         Math.max(1, Math.floor(h * Math.min(d, 1.5)))
       );
-      overlayMat.uniforms.uResolution.value.set(w, h);
+      sceneTarget.setSize(Math.max(1, Math.floor(w * d)), Math.max(1, Math.floor(h * d)));
+      fluidSolver.setSize(w, h, d);
       glassMats.forEach((m) => m.uniforms.uScreenResolutionPx.value.set(w * d, h * d));
     };
     window.addEventListener('resize', onResize);
 
-    // Animation loop
     const dummy = new THREE.Object3D();
     const camOffset = new THREE.Vector3();
     const camTarget = new THREE.Vector3();
@@ -441,33 +401,15 @@ export const WebGLStage: React.FC<WebGLStageProps> = ({ themeMode }) => {
 
     const tick = (now: number) => {
       rafId = window.requestAnimationFrame(tick);
-      const dt = Math.min((now - lastTime) / 1000, 0.06);
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
       lastTime = now;
       const t = now * 0.001;
 
-      // Update pixel dot-matrix pointer trail (cI exact math)
       if (!isMobile && !prefersReduced) {
-        const pw = Math.max(16 / Math.max(width, 1), 1e-6);
-        const ph = Math.max(16 / Math.max(height, 1), 1e-6);
-        for (let i = pointerInside ? 1 : 0; i < 14; i++) {
-          trailStrength[i] = THREE.MathUtils.damp(trailStrength[i], 0, 2.5, dt);
-        }
-        if (pointerInside) {
-          const cx = Math.floor(pointerUv.x / pw);
-          const cy = Math.floor(pointerUv.y / ph);
-          if (cx !== lastCell.x || cy !== lastCell.y) {
-            for (let i = 13; i > 0; i--) {
-              trail[i].copy(trail[i - 1]);
-              trailStrength[i] = trailStrength[i - 1];
-            }
-            lastCell.set(cx, cy);
-          }
-          trail[0].copy(pointerUv);
-          trailStrength[0] = 1;
-        } else {
-          lastCell.set(-1, -1);
-        }
+        fluidSolver.updatePointer(pointerUv, pointerInside, deltaXNorm, deltaYNorm, dt);
       }
+      deltaXNorm *= 0.65;
+      deltaYNorm *= 0.65;
 
       // Camera mouse parallax (exact cK parallaxStrength=1.4, parallaxRotate=0.12)
       if (!prefersReduced && !isMobile) {
@@ -475,21 +417,21 @@ export const WebGLStage: React.FC<WebGLStageProps> = ({ themeMode }) => {
         const py = (0.5 - pointerUv.y) * 2;
         camTarget.set(px * 1.4, py * 1.4 * 0.6, 0);
         lookTarget.set(-camTarget.x * 0.12, -camTarget.y * 0.12, 0);
-        camOffset.lerp(camTarget, pointerInside ? 0.12 : 0.05);
+        camOffset.lerp(camTarget, pointerInside ? 0.14 : 0.05);
         camera.position.x = camOffset.x;
         camera.position.y = camOffset.y;
         camera.lookAt(lookTarget);
       }
 
-      // Scroll sync for "xin chào" + cursor.glb
       const scrollProgress = Math.min(Math.max(window.scrollY / Math.max(window.innerHeight, 1), 0), 1);
 
-      if (helloPivot && helloMesh) {
+      [heroGroupEnRef.current, heroGroupViRef.current].forEach((grp) => {
+        if (!grp) return;
         const floatY = prefersReduced ? 0 : 0.18 * Math.sin(1.2 * t) + 0.06 * Math.sin(0.6 * t);
-        helloPivot.position.y = (isMobile ? 3.1 : 2.9) + floatY + scrollProgress * 4.5;
+        grp.position.y = (isMobile ? 3.1 : 2.9) + floatY + scrollProgress * 4.5;
         const targetRotY = THREE.MathUtils.degToRad(4 + scrollProgress * 86);
-        helloPivot.rotation.y = THREE.MathUtils.damp(helloPivot.rotation.y, targetRotY, 6, dt);
-      }
+        grp.rotation.y = THREE.MathUtils.damp(grp.rotation.y, targetRotY, 6, dt);
+      });
 
       if (cursorPivot && cursorMesh) {
         const floatY = prefersReduced ? 0 : 0.18 * Math.sin(1.2 * t + 1.2) + 0.06 * Math.sin(0.6 * t);
@@ -497,33 +439,55 @@ export const WebGLStage: React.FC<WebGLStageProps> = ({ themeMode }) => {
         cursorMesh.rotation.y = t * 0.8 + scrollProgress * Math.PI * 2;
       }
 
-      // Dynamic light sweep across glass
-      const lx = (pointerUv.x - 0.5) * 14;
-      const ly = (pointerUv.y - 0.5) * 10 + 4;
+      const lx = (pointerUv.x - 0.5) * 16;
+      const ly = (pointerUv.y - 0.5) * 11 + 4;
       glassMats.forEach((m) => m.uniforms.uLight.value.set(lx, ly, 0.5));
 
-      // Update sticker particle physics (windStrength: 1.8, windFrequency: 0.3, fallSpeed: 1.8)
+      // Sticker physics + gentle cursor aerodynamic push when cursor passes close
+      const ptrWorldX = (pointerUv.x * 2 - 1) * 12;
+      const ptrWorldY = (pointerUv.y * 2 - 1) * 7.5;
+
       for (let i = 0; i < totalStickers; i++) {
         const p = particles[i];
-        if (!p.active) {
+        if (p.y < -100) {
           dummy.scale.set(0, 0, 0);
           dummy.updateMatrix();
           stickerMesh.setMatrixAt(i, dummy.matrix);
           continue;
         }
         if (!prefersReduced) {
-          p.y -= p.fallSpeed * dt;
-          p.rot += p.rotSpeed * dt;
-          if (p.y < -22) {
-            if (i < 12) {
+          if (i < ambientCount) {
+            if (pointerInside) {
+              const dx = p.x - ptrWorldX;
+              const dy = p.y - ptrWorldY;
+              const distSq = dx * dx + dy * dy;
+              if (distSq < 9.0 && distSq > 0.01) {
+                const push = (1.0 - Math.sqrt(distSq) / 3.0) * 6.5 * dt;
+                p.vx += (dx / Math.sqrt(distSq)) * push;
+              }
+            }
+            p.vx *= 0.94;
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            p.rot += p.rotSpeed * dt;
+            if (p.y < -22) {
               p.y = 22 + Math.random() * 6;
               p.x = (Math.random() - 0.5) * (isMobile ? 16 : 32);
-            } else {
-              p.active = false;
+              p.vx = 0;
+            }
+          } else {
+            // Burst particle with gravity & drag
+            p.vy -= 9.5 * dt;
+            p.vx *= 0.985;
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            p.rot += p.rotSpeed * dt;
+            if (p.y < -24) {
+              p.y = -999;
             }
           }
         }
-        const swayX = Math.sin(t * 0.3 + p.windPhase) * p.windAmp;
+        const swayX = i < ambientCount ? Math.sin(t * 0.35 + p.windPhase) * p.windAmp : 0;
         dummy.position.set(p.x + swayX, p.y, p.z);
         dummy.rotation.set(0, 0, p.rot);
         dummy.scale.set(p.scale, p.scale, 1);
@@ -532,19 +496,21 @@ export const WebGLStage: React.FC<WebGLStageProps> = ({ themeMode }) => {
       }
       stickerMesh.instanceMatrix.needsUpdate = true;
 
-      // Pass 1: Render stickers + background light orbs into envTarget for real refraction
+      // Pass 1: Render stickers + background light orbs into envTarget for real glass refraction
       renderer.setRenderTarget(envTarget);
       renderer.clear();
       renderer.render(bgScene, camera);
 
-      // Pass 2: Composite bgScene + 3D chromatic glass models + CRT dot matrix/pointer trail to screen
-      renderer.setRenderTarget(null);
+      // Pass 2: Render complete bgScene + Chromatic Dispersion Glass Models into sceneTarget
+      renderer.setRenderTarget(sceneTarget);
       renderer.clear();
       renderer.autoClear = false;
       renderer.render(bgScene, camera);
       renderer.render(glassScene, camera);
-      renderer.render(overlayScene, orthoCam);
       renderer.autoClear = true;
+
+      // Pass 3: FluidPushPass Navier-Stokes warp + #C0FE04 pointer dot trail -> Screen
+      fluidSolver.render(renderer, sceneTarget.texture);
     };
 
     rafId = window.requestAnimationFrame(tick);
@@ -556,11 +522,13 @@ export const WebGLStage: React.FC<WebGLStageProps> = ({ themeMode }) => {
       window.removeEventListener('click', onClick);
       window.removeEventListener('resize', onResize);
       envTarget.dispose();
+      sceneTarget.dispose();
+      fluidSolver.dispose();
       orbTex.dispose();
       atlasTexture.dispose();
       stickerPlane.dispose();
       stickerMat.dispose();
-      overlayMat.dispose();
+      geometriesToDispose.forEach((g) => g.dispose());
       glassMats.forEach((m) => m.dispose());
       renderer.dispose();
       if (renderer.domElement.parentNode === container) {

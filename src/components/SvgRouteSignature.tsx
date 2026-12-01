@@ -118,7 +118,9 @@ export const SvgRouteSignature: React.FC<SvgRouteSignatureProps> = ({ lang, them
               isDark ? 'text-[#C0FE04]' : 'text-[#0077BC]'
             }`}
           >
-            HÀ NỘI → ATK ĐỊNH HÓA → HỒ NÚI CỐC → TÂN CƯƠNG → BA BỂ
+            {lang === 'en'
+              ? 'HANOI → ATK DINH HOA → NUI COC LAKE → TAN CUONG → BA BE'
+              : 'HÀ NỘI → ATK ĐỊNH HÓA → HỒ NÚI CỐC → TÂN CƯƠNG → BA BỂ'}
           </span>
         </div>
 
