@@ -72,7 +72,7 @@ export const TripPlannerDrawer: React.FC<TripPlannerDrawerProps> = ({
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2500);
     } catch {
-      // Clipboard API fallback omitted
+      // Clipboard fallback ignored
     }
   };
 
@@ -85,84 +85,84 @@ export const TripPlannerDrawer: React.FC<TripPlannerDrawerProps> = ({
       onClick={onClose}
     >
       <aside
-        className="flex h-full w-full max-w-md flex-col justify-between overflow-y-auto border-l border-[#D4A853]/30 bg-[#0A221A] p-6 text-[#F7F4EB] shadow-2xl"
+        className="flex h-full w-full max-w-md flex-col justify-between overflow-y-auto border-l border-line bg-card p-6 text-l1 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="space-y-5">
-          <div className="flex items-start justify-between gap-3 border-b border-white/10 pb-4">
+          <div className="flex items-start justify-between gap-3 border-b border-line pb-4">
             <div>
-              <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-[#D4A853]">
+              <div className="flex items-center gap-2 font-mono-2 text-[11px] uppercase tracking-widest text-lime-adaptive">
                 <Compass className="h-4 w-4" />
                 <span>{draft.tour.code}</span>
               </div>
-              <h3 className="mt-1 font-display text-2xl font-semibold">{content.ui.tripPlannerTitle}</h3>
-              <p className="mt-1 text-xs text-[#F4F1E8]/70">{content.ui.tripPlannerSubtitle}</p>
+              <h3 className="mt-1 font-wdth-120 text-2xl font-medium text-l1">{content.ui.tripPlannerTitle}</h3>
+              <p className="mt-1 text-xs text-l2">{content.ui.tripPlannerSubtitle}</p>
             </div>
             <button
               type="button"
               onClick={onClose}
               aria-label={content.ui.close}
-              className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white/10 hover:bg-white/20"
+              className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-line bg-surface-2 text-l1 hover:border-[#C0FE04]"
             >
               <X className="h-4 w-4" />
             </button>
           </div>
 
-          <div className="rounded-2xl border border-[#D4A853]/30 bg-[#071A14]/75 p-4">
-            <h4 className="font-display text-xl font-semibold text-[#F2D28B]">{draft.tour.name}</h4>
-            <p className="mt-1 text-xs text-[#77B99D]">{draft.tour.durationBadge}</p>
-            <div className="mt-3 grid grid-cols-2 gap-2 border-t border-white/10 pt-3 text-xs">
+          <div className="rounded-2xl border border-[#C0FE04]/40 bg-surface-2 p-4">
+            <h4 className="font-wdth-120 text-xl font-medium text-l1">{draft.tour.name}</h4>
+            <p className="mt-1 text-xs text-cyan">{draft.tour.durationBadge}</p>
+            <div className="mt-3 grid grid-cols-2 gap-2 border-t border-line pt-3 text-xs">
               <div>
-                <span className="text-[#F4F1E8]/60">{content.lang === 'en' ? 'Group Size' : 'Số khách'}</span>
-                <div className="font-mono font-semibold text-[#F7F4EB]">{draft.pax}</div>
+                <span className="text-l2">{content.lang === 'en' ? 'Group Size' : 'Số khách'}</span>
+                <div className="font-mono font-semibold text-l1">{draft.pax}</div>
               </div>
               <div>
-                <span className="text-[#F4F1E8]/60">{content.lang === 'en' ? 'Service Tier' : 'Hạng gói'}</span>
-                <div className="font-semibold text-[#F7F4EB]">{draft.tierLabel}</div>
+                <span className="text-l2">{content.lang === 'en' ? 'Service Tier' : 'Hạng gói'}</span>
+                <div className="font-semibold text-l1">{draft.tierLabel}</div>
               </div>
               <div className="col-span-2 pt-1">
-                <span className="text-[#F4F1E8]/60">{content.toursSection.estimatedGroupLabel}</span>
-                <div className="font-mono text-sm font-bold text-[#D4A853]">{draft.estTotalVnd}</div>
+                <span className="text-l2">{content.toursSection.estimatedGroupLabel}</span>
+                <div className="font-mono text-sm font-bold text-lime-adaptive">{draft.estTotalVnd}</div>
               </div>
             </div>
           </div>
 
           <div className="space-y-3">
             <div>
-              <label className="block font-mono text-[11px] uppercase tracking-wider text-[#F4F1E8]/75">
+              <label className="block font-mono-2 text-[10px] uppercase tracking-wider text-cyan">
                 {content.aboutContact.formLabels.date}
               </label>
               <input
                 type="date"
                 value={departureDate}
                 onChange={(e) => setDepartureDate(e.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-white/15 bg-[#071A14] px-3 py-2.5 text-sm text-[#F7F4EB]"
+                className="mt-1.5 w-full rounded-xl border border-line bg-surface-2 px-3 py-2.5 text-sm text-l1"
               />
             </div>
 
             <div>
-              <label className="block font-mono text-[11px] uppercase tracking-wider text-[#F4F1E8]/75">
+              <label className="block font-mono-2 text-[10px] uppercase tracking-wider text-cyan">
                 {content.lang === 'en' ? 'Pickup Location (Hanoi)' : 'Điểm đón tại Hà Nội'}
               </label>
               <input
                 type="text"
                 value={pickupNote}
                 onChange={(e) => setPickupNote(e.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-white/15 bg-[#071A14] px-3 py-2.5 text-sm text-[#F7F4EB]"
+                className="mt-1.5 w-full rounded-xl border border-line bg-surface-2 px-3 py-2.5 text-sm text-l1"
               />
             </div>
           </div>
 
-          <pre className="whitespace-pre-wrap rounded-2xl border border-white/10 bg-[#071A14] p-3.5 font-mono text-[11px] leading-relaxed text-[#F4F1E8]/85">
+          <pre className="whitespace-pre-wrap rounded-2xl border border-line bg-surface-2 p-3.5 font-mono text-[11px] leading-relaxed text-l2">
             {summaryText}
           </pre>
         </div>
 
-        <div className="mt-6 space-y-2.5 border-t border-white/10 pt-4">
+        <div className="mt-6 space-y-2.5 border-t border-line pt-4">
           <button
             type="button"
             onClick={handleCopy}
-            className="flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#D4A853] to-[#E6BE6B] px-5 py-3 text-sm font-semibold text-[#071A14]"
+            className="dotted-hover flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#C0FE04] px-5 py-3 font-mono-2 text-xs font-bold uppercase tracking-wider text-[#0F1111]"
           >
             {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
             <span>{copied ? content.ui.copied : content.ui.copyItinerary}</span>
@@ -173,7 +173,7 @@ export const TripPlannerDrawer: React.FC<TripPlannerDrawerProps> = ({
               onClose();
               onJumpToContact();
             }}
-            className="flex min-h-[44px] w-full cursor-pointer items-center justify-center rounded-xl border border-white/20 px-5 py-2.5 text-xs font-semibold text-[#F7F4EB] hover:border-[#D4A853]"
+            className="dotted-hover flex min-h-[44px] w-full cursor-pointer items-center justify-center rounded-xl border border-line bg-surface-2 px-5 py-2.5 font-mono-2 text-[11px] font-semibold uppercase text-l1 hover:border-[#C0FE04]"
           >
             {content.lang === 'en' ? 'Proceed to Inquiry Form' : 'Chuyển xuống Form Gửi Yêu cầu'}
           </button>

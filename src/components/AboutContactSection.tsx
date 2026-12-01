@@ -52,15 +52,18 @@ export const AboutContactSection: React.FC<AboutContactSectionProps> = ({ conten
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2500);
     } catch {
-      // Fallback ignored if clipboard blocked
+      // Clipboard fallback ignored
     }
   };
 
   return (
-    <section id="about" className="relative bg-[#0F1111] py-20 text-white sm:py-28">
+    <section
+      id="about"
+      className="relative border-t border-line bg-b-alt py-20 text-l1 transition-colors duration-500 sm:py-28"
+    >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Monumental 3D Glass ("Vạn sự như ý" cnt.gltf) + 3-Row Contact Banner cloned from lethao */}
-        <div className="relative mb-16 overflow-hidden rounded-3xl border border-white/12 bg-[#0b0e10] px-6 py-16 text-center shadow-2xl sm:px-14 sm:py-24">
+        {/* Monumental 3D Glass ("Vạn sự như ý" cnt.gltf) + 3-Row Contact Banner */}
+        <div className="relative mb-16 overflow-hidden rounded-3xl border border-line bg-[#0b0e10] px-6 py-16 text-center text-white shadow-2xl sm:px-14 sm:py-24">
           <div className="pointer-events-none absolute inset-0 z-0 opacity-85">
             <FooterCntStage isDark />
           </div>
@@ -76,22 +79,13 @@ export const AboutContactSection: React.FC<AboutContactSectionProps> = ({ conten
             </div>
             <h2 className="mt-6 font-wdth-120 text-[12vw] font-medium uppercase leading-[0.88] tracking-tight text-white sm:text-[8.5vw] lg:text-[6.2vw]">
               <span className="block">
-                <TextScramble
-                  text={content.lang === 'en' ? "LET'S" : 'CÙNG'}
-                  triggerOnHover
-                />
+                <TextScramble text={content.lang === 'en' ? "LET'S" : 'CÙNG'} triggerOnHover />
               </span>
               <span className="block text-[#64C3FF]">
-                <TextScramble
-                  text={content.lang === 'en' ? 'EXPLORE' : 'KIẾN TẠO'}
-                  triggerOnHover
-                />
+                <TextScramble text={content.lang === 'en' ? 'EXPLORE' : 'KIẾN TẠO'} triggerOnHover />
               </span>
               <span className="block text-[#C0FE04]">
-                <TextScramble
-                  text={content.lang === 'en' ? 'THAI NGUYEN' : 'THÁI NGUYÊN'}
-                  triggerOnHover
-                />
+                <TextScramble text={content.lang === 'en' ? 'THAI NGUYEN' : 'THÁI NGUYÊN'} triggerOnHover />
               </span>
             </h2>
           </div>
@@ -100,16 +94,16 @@ export const AboutContactSection: React.FC<AboutContactSectionProps> = ({ conten
         {/* About Blue Horizon Travel Manifesto */}
         <div className="grid gap-10 lg:grid-cols-12">
           <div className="lg:col-span-6">
-            <span className="font-mono text-xs font-semibold uppercase tracking-[0.22em] text-[#D4A853]">
+            <span className="font-mono-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-lime-adaptive">
               {aboutContact.eyebrow}
             </span>
-            <h2 className="mt-3 font-display text-3xl font-semibold leading-tight sm:text-5xl">
+            <h2 className="mt-3 font-wdth-120 text-3xl font-medium leading-tight text-l1 sm:text-5xl">
               {aboutContact.title}
             </h2>
-            <h3 className="mt-6 font-display text-2xl font-semibold text-[#F2D28B]">
+            <h3 className="mt-6 font-wdth-120 text-2xl font-medium text-cyan">
               {aboutContact.manifestoTitle}
             </h3>
-            <div className="mt-3 space-y-3 text-sm leading-relaxed text-[#F4F1E8]/85 sm:text-base">
+            <div className="mt-3 space-y-3 text-sm leading-relaxed text-l2 sm:text-base">
               {aboutContact.manifestoParagraphs.map((p) => (
                 <p key={p}>{p}</p>
               ))}
@@ -120,27 +114,27 @@ export const AboutContactSection: React.FC<AboutContactSectionProps> = ({ conten
             {aboutContact.values.map((val) => (
               <div
                 key={val.title}
-                className="rounded-2xl border border-white/12 bg-[#071A14]/75 p-5"
+                className="dotted-hover rounded-2xl border border-line bg-card p-5"
               >
-                <h4 className="font-display text-xl font-semibold text-[#D4A853]">{val.title}</h4>
-                <p className="mt-1.5 text-sm leading-relaxed text-[#F4F1E8]/80">{val.desc}</p>
+                <h4 className="font-wdth-120 text-xl font-medium text-lime-adaptive">{val.title}</h4>
+                <p className="mt-1.5 text-sm leading-relaxed text-l2">{val.desc}</p>
               </div>
             ))}
           </div>
         </div>
 
         {/* Visitor's Rights & Sustainable Charter (6 Pillars) */}
-        <div className="mt-20 rounded-3xl border border-[#D4A853]/30 bg-[#071A14]/85 p-6 sm:p-10">
+        <div className="mt-20 rounded-3xl border border-line bg-card p-6 sm:p-10">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.2em] text-[#77B99D]">
-                <ShieldCheck className="h-4 w-4 text-[#D4A853]" />
+              <div className="flex items-center gap-2 font-mono-2 text-[11px] uppercase tracking-[0.2em] text-cyan">
+                <ShieldCheck className="h-4 w-4 text-lime-adaptive" />
                 <span>{content.lang === 'en' ? 'Visitor Charter' : 'Cam kết Bảo vệ Du khách'}</span>
               </div>
-              <h3 className="mt-2 font-display text-3xl font-semibold text-[#F7F4EB]">
+              <h3 className="mt-2 font-wdth-120 text-3xl font-medium text-l1">
                 {aboutContact.rightsTitle}
               </h3>
-              <p className="mt-1.5 max-w-2xl text-sm text-[#F4F1E8]/75">{aboutContact.rightsSubtitle}</p>
+              <p className="mt-1.5 max-w-2xl text-sm text-l2">{aboutContact.rightsSubtitle}</p>
             </div>
           </div>
 
@@ -148,11 +142,11 @@ export const AboutContactSection: React.FC<AboutContactSectionProps> = ({ conten
             {aboutContact.rights.map((pillar) => (
               <div
                 key={pillar.number}
-                className="rounded-2xl border border-white/10 bg-[#0B241B] p-5 transition hover:border-[#D4A853]/55"
+                className="dotted-hover rounded-2xl border border-line bg-surface-2 p-5 transition hover:border-[#C0FE04]/60"
               >
-                <span className="font-mono text-xs font-bold text-[#D4A853]">{pillar.number}</span>
-                <h4 className="mt-2 font-display text-xl font-semibold text-[#F7F4EB]">{pillar.title}</h4>
-                <p className="mt-2 text-xs leading-relaxed text-[#F4F1E8]/78 sm:text-sm">
+                <span className="font-mono-2 text-xs font-bold text-lime-adaptive">{pillar.number}</span>
+                <h4 className="mt-2 font-wdth-120 text-xl font-medium text-l1">{pillar.title}</h4>
+                <p className="mt-2 text-xs leading-relaxed text-l2 sm:text-sm">
                   {pillar.description}
                 </p>
               </div>
@@ -162,35 +156,35 @@ export const AboutContactSection: React.FC<AboutContactSectionProps> = ({ conten
 
         {/* Contact & Interactive Custom Trip Request */}
         <div id="contact" className="mt-16 grid gap-8 lg:grid-cols-12">
-          <div className="space-y-5 rounded-3xl border border-white/12 bg-[#0B241B] p-7 lg:col-span-5">
-            <h3 className="font-display text-3xl font-semibold text-[#F7F4EB]">{aboutContact.contactTitle}</h3>
-            <p className="text-sm leading-relaxed text-[#F4F1E8]/80">{aboutContact.contactSubtitle}</p>
+          <div className="space-y-5 rounded-3xl border border-line bg-card p-7 lg:col-span-5">
+            <h3 className="font-wdth-120 text-3xl font-medium text-l1">{aboutContact.contactTitle}</h3>
+            <p className="text-sm leading-relaxed text-l2">{aboutContact.contactSubtitle}</p>
 
-            <div className="space-y-4 border-t border-white/10 pt-5 text-sm">
+            <div className="space-y-4 border-t border-line pt-5 text-sm text-l1">
               <div className="flex items-start gap-3">
-                <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-[#D4A853]" />
+                <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-lime-adaptive" />
                 <span>{aboutContact.officeAddress}</span>
               </div>
               <div className="flex items-start gap-3">
-                <Clock className="mt-0.5 h-5 w-5 shrink-0 text-[#D4A853]" />
+                <Clock className="mt-0.5 h-5 w-5 shrink-0 text-lime-adaptive" />
                 <span>{aboutContact.conciergeHours}</span>
               </div>
               <div className="flex items-start gap-3">
-                <Phone className="mt-0.5 h-5 w-5 shrink-0 text-[#D4A853]" />
+                <Phone className="mt-0.5 h-5 w-5 shrink-0 text-cyan" />
                 <span className="font-mono">{aboutContact.conciergePhone}</span>
               </div>
               <div className="flex items-start gap-3">
-                <Mail className="mt-0.5 h-5 w-5 shrink-0 text-[#D4A853]" />
+                <Mail className="mt-0.5 h-5 w-5 shrink-0 text-cyan" />
                 <span className="font-mono">{aboutContact.conciergeEmail}</span>
               </div>
             </div>
           </div>
 
-          <div className="rounded-3xl border border-white/12 bg-[#F7F4EB] p-6 text-[#13221C] sm:p-8 lg:col-span-7">
+          <div className="rounded-3xl border border-line bg-card p-6 text-l1 sm:p-8 lg:col-span-7">
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label htmlFor="bh-name" className="block text-xs font-semibold uppercase tracking-wide text-[#0F2D23]">
+                  <label htmlFor="bh-name" className="block font-mono-2 text-[11px] font-semibold uppercase tracking-wide text-cyan">
                     {aboutContact.formLabels.name}
                   </label>
                   <input
@@ -199,11 +193,11 @@ export const AboutContactSection: React.FC<AboutContactSectionProps> = ({ conten
                     required
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    className="mt-1.5 w-full rounded-xl border border-[#13221C]/15 bg-white px-3.5 py-2.5 text-sm text-[#13221C]"
+                    className="mt-1.5 w-full rounded-xl border border-line bg-surface-2 px-3.5 py-2.5 text-sm text-l1"
                   />
                 </div>
                 <div>
-                  <label htmlFor="bh-contact" className="block text-xs font-semibold uppercase tracking-wide text-[#0F2D23]">
+                  <label htmlFor="bh-contact" className="block font-mono-2 text-[11px] font-semibold uppercase tracking-wide text-cyan">
                     {aboutContact.formLabels.email}
                   </label>
                   <input
@@ -212,21 +206,21 @@ export const AboutContactSection: React.FC<AboutContactSectionProps> = ({ conten
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="mt-1.5 w-full rounded-xl border border-[#13221C]/15 bg-white px-3.5 py-2.5 text-sm text-[#13221C]"
+                    className="mt-1.5 w-full rounded-xl border border-line bg-surface-2 px-3.5 py-2.5 text-sm text-l1"
                   />
                 </div>
               </div>
 
               <div className="grid gap-4 sm:grid-cols-3">
                 <div className="sm:col-span-2">
-                  <label htmlFor="bh-tour" className="block text-xs font-semibold uppercase tracking-wide text-[#0F2D23]">
+                  <label htmlFor="bh-tour" className="block font-mono-2 text-[11px] font-semibold uppercase tracking-wide text-cyan">
                     {aboutContact.formLabels.tour}
                   </label>
                   <select
                     id="bh-tour"
                     value={tourName}
                     onChange={(e) => setTourName(e.target.value)}
-                    className="mt-1.5 w-full rounded-xl border border-[#13221C]/15 bg-white px-3.5 py-2.5 text-sm text-[#13221C]"
+                    className="mt-1.5 w-full rounded-xl border border-line bg-surface-2 px-3.5 py-2.5 text-sm text-l1"
                   >
                     {toursSection.tours.map((t) => (
                       <option key={t.id} value={t.name}>
@@ -236,7 +230,7 @@ export const AboutContactSection: React.FC<AboutContactSectionProps> = ({ conten
                   </select>
                 </div>
                 <div>
-                  <label htmlFor="bh-guests" className="block text-xs font-semibold uppercase tracking-wide text-[#0F2D23]">
+                  <label htmlFor="bh-guests" className="block font-mono-2 text-[11px] font-semibold uppercase tracking-wide text-cyan">
                     {aboutContact.formLabels.guests}
                   </label>
                   <input
@@ -246,13 +240,13 @@ export const AboutContactSection: React.FC<AboutContactSectionProps> = ({ conten
                     max={100}
                     value={guests}
                     onChange={(e) => setGuests(e.target.value)}
-                    className="mt-1.5 w-full rounded-xl border border-[#13221C]/15 bg-white px-3.5 py-2.5 text-sm text-[#13221C]"
+                    className="mt-1.5 w-full rounded-xl border border-line bg-surface-2 px-3.5 py-2.5 text-sm text-l1"
                   />
                 </div>
               </div>
 
               <div>
-                <label htmlFor="bh-date" className="block text-xs font-semibold uppercase tracking-wide text-[#0F2D23]">
+                <label htmlFor="bh-date" className="block font-mono-2 text-[11px] font-semibold uppercase tracking-wide text-cyan">
                   {aboutContact.formLabels.date}
                 </label>
                 <input
@@ -260,12 +254,12 @@ export const AboutContactSection: React.FC<AboutContactSectionProps> = ({ conten
                   type="date"
                   value={date}
                   onChange={(e) => setDate(e.target.value)}
-                  className="mt-1.5 w-full rounded-xl border border-[#13221C]/15 bg-white px-3.5 py-2.5 text-sm text-[#13221C]"
+                  className="mt-1.5 w-full rounded-xl border border-line bg-surface-2 px-3.5 py-2.5 text-sm text-l1"
                 />
               </div>
 
               <div>
-                <label htmlFor="bh-notes" className="block text-xs font-semibold uppercase tracking-wide text-[#0F2D23]">
+                <label htmlFor="bh-notes" className="block font-mono-2 text-[11px] font-semibold uppercase tracking-wide text-cyan">
                   {aboutContact.formLabels.notes}
                 </label>
                 <textarea
@@ -273,36 +267,36 @@ export const AboutContactSection: React.FC<AboutContactSectionProps> = ({ conten
                   rows={3}
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  className="mt-1.5 w-full rounded-xl border border-[#13221C]/15 bg-white px-3.5 py-2.5 text-sm text-[#13221C]"
+                  className="mt-1.5 w-full rounded-xl border border-line bg-surface-2 px-3.5 py-2.5 text-sm text-l1"
                 />
               </div>
 
               <button
                 type="submit"
-                className="inline-flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#0F2D23] px-6 py-3 text-sm font-semibold text-[#F7F4EB] transition hover:bg-[#164032]"
+                className="dotted-hover inline-flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#C0FE04] px-6 py-3 font-mono-2 text-xs font-bold uppercase tracking-wider text-[#0F1111] transition hover:brightness-105"
               >
-                <Send className="h-4 w-4 text-[#D4A853]" />
+                <Send className="h-4 w-4" />
                 <span>{aboutContact.formLabels.submit}</span>
               </button>
             </form>
 
             {brief && (
-              <div className="mt-5 rounded-2xl border border-[#0F2D23]/20 bg-white p-4">
+              <div className="mt-5 rounded-2xl border border-[#C0FE04]/40 bg-surface-2 p-4">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-semibold text-[#0F2D23]">
+                  <span className="text-sm font-semibold text-l1">
                     {aboutContact.formLabels.successTitle}
                   </span>
                   <button
                     type="button"
                     onClick={handleCopy}
-                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#D4A853] px-3 py-1.5 text-xs font-semibold text-[#071A14]"
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#C0FE04] px-3 py-1.5 font-mono-2 text-xs font-bold text-[#0F1111]"
                   >
                     {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
                     <span>{copied ? content.ui.copied : content.ui.copyItinerary}</span>
                   </button>
                 </div>
-                <p className="mt-1 text-xs text-[#465B52]">{aboutContact.formLabels.successBody}</p>
-                <pre className="mt-3 whitespace-pre-wrap rounded-xl bg-[#F7F4EB] p-3 font-mono text-xs text-[#13221C]">
+                <p className="mt-1 text-xs text-l2">{aboutContact.formLabels.successBody}</p>
+                <pre className="mt-3 whitespace-pre-wrap rounded-xl border border-line bg-card p-3 font-mono text-xs text-l1">
                   {brief}
                 </pre>
               </div>

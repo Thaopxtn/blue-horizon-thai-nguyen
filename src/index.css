@@ -28,7 +28,7 @@
 @theme {
   --font-sans: "tiktok", system-ui, -apple-system, sans-serif;
   --font-display: "tiktok", system-ui, -apple-system, sans-serif;
-  --font-serif-editorial: "tiktok", Georgia, serif;
+  --font-serif-editorial: "tiktok", system-ui, sans-serif;
   --font-mono: "mono", ui-monospace, monospace;
   --font-mono-2: "tronica-mono", "mono", ui-monospace, monospace;
 
@@ -42,34 +42,39 @@
   --color-selection: var(--selection-bg);
 
   --color-canopy: #0f1111;
-  --color-emerald-deep: #191b1b;
-  --color-emerald-mid: #164032;
+  --color-emerald-deep: #141717;
+  --color-emerald-mid: #191b1b;
   --color-jade: #009dff;
   --color-horizon: #64c3ff;
   --color-ivory: #fbfaf4;
   --color-mist: #efede7;
   --color-gold: #c0fe04;
-  --color-gold-deep: #84b300;
+  --color-gold-deep: #0077bc;
   --color-ink: #0f1111;
   --color-ink-muted: #5a5e5e;
 
   --ease-66: cubic-bezier(0.66, 0, 0.01, 1);
 }
 
-/* Exact lethao-virid.vercel.app theme variables */
+/* Unified lethao-style dual theme tokens (#0F1111 Dark / #FBFAF4 Light) */
 :root,
 html.light {
   color-scheme: light;
-  --label: 0, 0, 0;
+  --label: 15, 17, 17;
   --label-d: 54, 54, 48;
   --background-deep: 251, 250, 244;
   --label-1: rgba(var(--label), 1);
-  --label-2: rgba(var(--label-d), 0.6);
-  --label-3: rgba(var(--label-d), 0.36);
-  --label-4: rgba(var(--label-d), 0.18);
-  --line: rgba(var(--label-d), 0.12);
-  --background-1: rgb(var(--background-deep));
-  --background-elevated: #efede7;
+  --label-2: rgba(var(--label-d), 0.74);
+  --label-3: rgba(var(--label-d), 0.48);
+  --label-4: rgba(var(--label-d), 0.22);
+  --line: rgba(15, 17, 17, 0.11);
+  --background-1: #fbfaf4;
+  --background-alt: #f3f0e6;
+  --background-elevated: #ffffff;
+  --surface-2: #efede7;
+  --accent-cyan: #0077bc;
+  --accent-lime-text: #0077bc;
+  --accent-border: rgba(0, 119, 188, 0.35);
   --selection-bg: #c0fe04;
   --cubic-66: cubic-bezier(0.66, 0, 0.01, 1);
 }
@@ -80,12 +85,17 @@ html.dark {
   --label-d: 230, 232, 232;
   --background-deep: 15, 17, 17;
   --label-1: rgba(var(--label), 1);
-  --label-2: rgba(var(--label-d), 0.62);
-  --label-3: rgba(var(--label-d), 0.34);
-  --label-4: rgba(var(--label-d), 0.16);
-  --line: rgba(var(--label-d), 0.09);
-  --background-1: rgb(var(--background-deep));
-  --background-elevated: #191b1b;
+  --label-2: rgba(var(--label-d), 0.74);
+  --label-3: rgba(var(--label-d), 0.44);
+  --label-4: rgba(var(--label-d), 0.18);
+  --line: rgba(230, 232, 232, 0.10);
+  --background-1: #0f1111;
+  --background-alt: #0b0e10;
+  --background-elevated: #141717;
+  --surface-2: #191b1b;
+  --accent-cyan: #64c3ff;
+  --accent-lime-text: #c0fe04;
+  --accent-border: rgba(192, 254, 4, 0.35);
   --selection-bg: #c0fe04;
   --cubic-66: cubic-bezier(0.66, 0, 0.01, 1);
 }
@@ -115,6 +125,13 @@ body {
   font-family: var(--font-mono-2);
 }
 
+.font-display,
+.font-wdth-120 {
+  font-family: var(--font-sans);
+  font-variation-settings: "wdth" 120;
+  letter-spacing: -0.02em;
+}
+
 .bg-selection {
   background-color: var(--selection-bg);
 }
@@ -123,8 +140,17 @@ body {
   background-color: var(--background-1);
 }
 
-.bg-be {
+.bg-b-alt {
+  background-color: var(--background-alt);
+}
+
+.bg-be,
+.bg-card {
   background-color: var(--background-elevated);
+}
+
+.bg-surface-2 {
+  background-color: var(--surface-2);
 }
 
 .text-l1 {
@@ -139,14 +165,20 @@ body {
   color: var(--label-3);
 }
 
+.text-cyan {
+  color: var(--accent-cyan);
+}
+
+.text-lime-adaptive {
+  color: var(--accent-lime-text);
+}
+
 .border-line {
   border-color: var(--line);
 }
 
-/* Signature wide TikTokSans variable axis */
-.font-wdth-120 {
-  font-family: var(--font-sans);
-  font-variation-settings: "wdth" 120;
+.border-accent {
+  border-color: var(--accent-border);
 }
 
 /* Dotted architectural hover underline / frame from lethao */
@@ -159,7 +191,6 @@ body {
   inset: -3px;
   border: 2px dotted transparent;
   border-radius: inherit;
-  pointer-events-none: none;
   pointer-events: none;
   transition: border-color 180ms ease;
 }
@@ -201,11 +232,11 @@ body {
   background: var(--background-1);
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(192, 254, 4, 0.32);
+  background: rgba(192, 254, 4, 0.35);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(192, 254, 4, 0.72);
+  background: rgba(192, 254, 4, 0.78);
 }
 
 /* Accessible visible focus rings */
@@ -259,7 +290,6 @@ body {
   display: inline-block;
 }
 
-/* Orbital wireframe rotation */
 @keyframes rtSpin {
   0% { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
@@ -283,16 +313,24 @@ body {
   animation: 1s step-end infinite ltBlink;
 }
 
+/* Unified architectural surface texture */
+.topo-surface {
+  background-color: var(--background-1);
+  background-image:
+    radial-gradient(ellipse at 18% 12%, rgba(0, 157, 255, 0.11) 0%, transparent 54%),
+    radial-gradient(ellipse at 85% 78%, rgba(192, 254, 4, 0.06) 0%, transparent 50%);
+}
+
 /* Leaflet editorial styling */
 .leaflet-container {
   font-family: var(--font-sans) !important;
-  background: #0f1111 !important;
+  background: var(--surface-2) !important;
 }
 
 .leaflet-popup-content-wrapper {
   background: #141717 !important;
   color: #ffffff !important;
-  border: 1px solid rgba(192, 254, 4, 0.4);
+  border: 1px solid rgba(192, 254, 4, 0.45);
   border-radius: 16px !important;
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.55) !important;
   padding: 4px !important;
@@ -300,7 +338,7 @@ body {
 
 .leaflet-popup-tip {
   background: #141717 !important;
-  border: 1px solid rgba(192, 254, 4, 0.25);
+  border: 1px solid rgba(192, 254, 4, 0.28);
 }
 
 .leaflet-popup-close-button {
@@ -316,13 +354,6 @@ body {
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
-}
-
-.topo-surface {
-  background-color: #0f1111;
-  background-image:
-    radial-gradient(ellipse at 20% 15%, rgba(0, 157, 255, 0.14) 0%, transparent 55%),
-    radial-gradient(ellipse at 85% 75%, rgba(192, 254, 4, 0.08) 0%, transparent 50%);
 }
 
 /* Lenis smooth scroll base */

@@ -42,7 +42,13 @@ export const SearchModal: React.FC<SearchModalProps> = ({
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
     const destMatches = content.destinationsSection.items
-      .filter((d) => !q || d.name.toLowerCase().includes(q) || d.locationLabel.toLowerCase().includes(q) || d.summary.toLowerCase().includes(q))
+      .filter(
+        (d) =>
+          !q ||
+          d.name.toLowerCase().includes(q) ||
+          d.locationLabel.toLowerCase().includes(q) ||
+          d.summary.toLowerCase().includes(q)
+      )
       .slice(0, q ? 8 : 5);
 
     const tourMatches = content.toursSection.tours
@@ -83,24 +89,24 @@ export const SearchModal: React.FC<SearchModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-2xl overflow-hidden rounded-3xl border border-[#D4A853]/35 bg-[#0A221A] text-[#F7F4EB] shadow-2xl"
+        className="w-full max-w-2xl overflow-hidden rounded-3xl border border-line bg-card text-l1 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center gap-3 border-b border-white/10 px-5 py-4">
-          <Search className="h-5 w-5 text-[#D4A853]" />
+        <div className="flex items-center gap-3 border-b border-line px-5 py-4">
+          <Search className="h-5 w-5 text-lime-adaptive" />
           <input
             ref={inputRef}
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={content.nav.searchPlaceholder}
-            className="w-full bg-transparent text-sm text-[#F7F4EB] placeholder:text-[#F4F1E8]/50 focus:outline-none sm:text-base"
+            className="w-full bg-transparent text-sm text-l1 placeholder:text-l3 focus:outline-none sm:text-base"
           />
           <button
             type="button"
             onClick={onClose}
             aria-label={content.ui.close}
-            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-white/8 text-[#F4F1E8] hover:bg-white/15"
+            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-line bg-surface-2 text-l1 hover:border-[#C0FE04]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -108,12 +114,12 @@ export const SearchModal: React.FC<SearchModalProps> = ({
 
         <div className="max-h-[65vh] space-y-5 overflow-y-auto p-5">
           {!hasAny && (
-            <p className="py-8 text-center text-sm text-[#F4F1E8]/65">{content.ui.noSearchResults}</p>
+            <p className="py-8 text-center text-sm text-l2">{content.ui.noSearchResults}</p>
           )}
 
           {results.destMatches.length > 0 && (
             <div>
-              <div className="mb-2 font-mono text-[10px] font-semibold uppercase tracking-widest text-[#D4A853]">
+              <div className="mb-2 font-mono-2 text-[10px] font-semibold uppercase tracking-widest text-lime-adaptive">
                 {content.lang === 'en' ? 'Destinations' : 'Điểm đến'}
               </div>
               <div className="space-y-1.5">
@@ -125,12 +131,12 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                       onJumpToDestination(d.id);
                       onClose();
                     }}
-                    className="flex w-full cursor-pointer items-center gap-3 rounded-xl bg-white/5 p-2.5 text-left transition hover:bg-white/12"
+                    className="dotted-hover flex w-full cursor-pointer items-center gap-3 rounded-xl border border-line bg-surface-2 p-2.5 text-left transition hover:border-[#C0FE04]"
                   >
-                    <MapPin className="h-4 w-4 shrink-0 text-[#D4A853]" />
+                    <MapPin className="h-4 w-4 shrink-0 text-lime-adaptive" />
                     <div className="min-w-0 flex-1">
-                      <div className="truncate text-sm font-semibold">{d.name}</div>
-                      <div className="truncate text-xs text-[#F4F1E8]/65">{d.locationLabel}</div>
+                      <div className="truncate text-sm font-semibold text-l1">{d.name}</div>
+                      <div className="truncate text-xs text-l2">{d.locationLabel}</div>
                     </div>
                   </button>
                 ))}
@@ -140,7 +146,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
 
           {results.tourMatches.length > 0 && (
             <div>
-              <div className="mb-2 font-mono text-[10px] font-semibold uppercase tracking-widest text-[#77B99D]">
+              <div className="mb-2 font-mono-2 text-[10px] font-semibold uppercase tracking-widest text-cyan">
                 {content.lang === 'en' ? 'Tour Packages' : 'Gói Tour'}
               </div>
               <div className="space-y-1.5">
@@ -152,12 +158,12 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                       onJumpToTour(t.id);
                       onClose();
                     }}
-                    className="flex w-full cursor-pointer items-center gap-3 rounded-xl bg-white/5 p-2.5 text-left transition hover:bg-white/12"
+                    className="dotted-hover flex w-full cursor-pointer items-center gap-3 rounded-xl border border-line bg-surface-2 p-2.5 text-left transition hover:border-[#009DFF]"
                   >
-                    <Compass className="h-4 w-4 shrink-0 text-[#77B99D]" />
+                    <Compass className="h-4 w-4 shrink-0 text-cyan" />
                     <div className="min-w-0 flex-1">
-                      <div className="truncate text-sm font-semibold">{t.name}</div>
-                      <div className="truncate font-mono text-xs text-[#F2D28B]">{t.pricePerPersonLabel}</div>
+                      <div className="truncate text-sm font-semibold text-l1">{t.name}</div>
+                      <div className="truncate font-mono text-xs text-lime-adaptive">{t.pricePerPersonLabel}</div>
                     </div>
                   </button>
                 ))}
@@ -167,7 +173,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
 
           {results.festMatches.length > 0 && (
             <div>
-              <div className="mb-2 font-mono text-[10px] font-semibold uppercase tracking-widest text-[#D4A853]">
+              <div className="mb-2 font-mono-2 text-[10px] font-semibold uppercase tracking-widest text-lime-adaptive">
                 {content.lang === 'en' ? 'Festivals' : 'Lễ hội'}
               </div>
               <div className="space-y-1.5">
@@ -179,12 +185,12 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                       onJumpToSection('culture');
                       onClose();
                     }}
-                    className="flex w-full cursor-pointer items-center gap-3 rounded-xl bg-white/5 p-2.5 text-left transition hover:bg-white/12"
+                    className="dotted-hover flex w-full cursor-pointer items-center gap-3 rounded-xl border border-line bg-surface-2 p-2.5 text-left transition hover:border-[#C0FE04]"
                   >
-                    <Calendar className="h-4 w-4 shrink-0 text-[#D4A853]" />
+                    <Calendar className="h-4 w-4 shrink-0 text-lime-adaptive" />
                     <div className="min-w-0 flex-1">
-                      <div className="truncate text-sm font-semibold">{f.name}</div>
-                      <div className="truncate text-xs text-[#F4F1E8]/65">{f.dateLabel}</div>
+                      <div className="truncate text-sm font-semibold text-l1">{f.name}</div>
+                      <div className="truncate text-xs text-l2">{f.dateLabel}</div>
                     </div>
                   </button>
                 ))}
@@ -194,7 +200,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
 
           {results.dishMatches.length > 0 && (
             <div>
-              <div className="mb-2 font-mono text-[10px] font-semibold uppercase tracking-widest text-[#77B99D]">
+              <div className="mb-2 font-mono-2 text-[10px] font-semibold uppercase tracking-widest text-cyan">
                 {content.lang === 'en' ? 'Cuisine & Specialties' : 'Ẩm thực & Đặc sản'}
               </div>
               <div className="space-y-1.5">
@@ -206,12 +212,12 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                       onJumpToSection('services');
                       onClose();
                     }}
-                    className="flex w-full cursor-pointer items-center gap-3 rounded-xl bg-white/5 p-2.5 text-left transition hover:bg-white/12"
+                    className="dotted-hover flex w-full cursor-pointer items-center gap-3 rounded-xl border border-line bg-surface-2 p-2.5 text-left transition hover:border-[#009DFF]"
                   >
-                    <Utensils className="h-4 w-4 shrink-0 text-[#77B99D]" />
+                    <Utensils className="h-4 w-4 shrink-0 text-cyan" />
                     <div className="min-w-0 flex-1">
-                      <div className="truncate text-sm font-semibold">{dish.name}</div>
-                      <div className="truncate text-xs text-[#F4F1E8]/65">{dish.areaLabel}</div>
+                      <div className="truncate text-sm font-semibold text-l1">{dish.name}</div>
+                      <div className="truncate text-xs text-l2">{dish.areaLabel}</div>
                     </div>
                   </button>
                 ))}
@@ -221,7 +227,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
 
           {results.unitMatches.length > 0 && (
             <div>
-              <div className="mb-2 font-mono text-[10px] font-semibold uppercase tracking-widest text-[#D4A853]">
+              <div className="mb-2 font-mono-2 text-[10px] font-semibold uppercase tracking-widest text-lime-adaptive">
                 {content.lang === 'en' ? '92 Administrative Units' : '92 Xã & Phường Mới'}
               </div>
               <div className="flex flex-wrap gap-2">
@@ -233,7 +239,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                       onJumpToSection('overview');
                       onClose();
                     }}
-                    className="cursor-pointer rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs hover:border-[#D4A853]"
+                    className="cursor-pointer rounded-full border border-line bg-surface-2 px-3 py-1 text-xs text-l1 hover:border-[#C0FE04]"
                   >
                     {content.lang === 'en' ? u.en : u.vi}
                   </button>

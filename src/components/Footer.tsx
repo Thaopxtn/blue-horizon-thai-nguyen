@@ -10,24 +10,24 @@ interface FooterProps {
 
 export const Footer: React.FC<FooterProps> = ({ content, lang, onToggleLang }) => {
   return (
-    <footer className="border-t border-white/10 bg-[#05120E] py-12 text-[#F4F1E8]/80">
+    <footer className="border-t border-line bg-b-alt py-12 text-l2 transition-colors duration-300">
       <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-8 px-4 sm:px-6 md:flex-row md:items-center lg:px-8">
         <div className="flex items-center gap-3.5">
           <BrandLogo size={44} />
           <div>
-            <div className="font-display text-xl font-semibold text-[#F7F4EB]">
+            <div className="font-wdth-120 text-xl font-medium text-l1">
               {content.nav.brandName} Travel
             </div>
-            <p className="text-xs text-[#F4F1E8]/65">{content.aboutContact.footerTagline}</p>
+            <p className="text-xs text-l2">{content.aboutContact.footerTagline}</p>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-4 text-xs">
+        <div className="flex flex-wrap items-center gap-4 font-mono-2 text-[11px] uppercase tracking-wider">
           {content.nav.links.map((l) => (
             <a
               key={l.id}
               href={`#${l.id}`}
-              className="transition hover:text-[#D4A853]"
+              className="dotted-link text-l2 transition hover:text-l1"
             >
               {l.label}
             </a>
@@ -35,14 +35,14 @@ export const Footer: React.FC<FooterProps> = ({ content, lang, onToggleLang }) =
           <button
             type="button"
             onClick={() => onToggleLang(lang === 'en' ? 'vi' : 'en')}
-            className="cursor-pointer rounded-full border border-[#D4A853]/40 px-3 py-1 font-mono text-[11px] text-[#D4A853] hover:bg-[#D4A853] hover:text-[#071A14]"
+            className="dotted-hover cursor-pointer rounded-full border border-line bg-surface-2 px-3.5 py-1 font-mono-2 text-[11px] text-lime-adaptive transition hover:bg-[#C0FE04] hover:text-[#0F1111]"
           >
             {lang === 'en' ? 'Tiếng Việt' : 'English'}
           </button>
         </div>
       </div>
 
-      <div className="mx-auto mt-8 max-w-7xl border-t border-white/8 px-4 pt-6 text-center text-xs text-[#F4F1E8]/50 sm:px-6 lg:px-8">
+      <div className="mx-auto mt-8 max-w-7xl border-t border-line px-4 pt-6 text-center font-mono-2 text-[11px] uppercase tracking-wider text-l3 sm:px-6 lg:px-8">
         {content.aboutContact.footerCopyright}
       </div>
     </footer>
