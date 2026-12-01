@@ -1,14 +1,17 @@
 import React, { useEffect, useState } from 'react';
 import type { Language } from '../data';
+import type { ThemeMode } from './Navbar';
 
 interface ArchitecturalHudProps {
   lang: Language;
+  themeMode: ThemeMode;
 }
 
-export const ArchitecturalHud: React.FC<ArchitecturalHudProps> = ({ lang }) => {
+export const ArchitecturalHud: React.FC<ArchitecturalHudProps> = ({ lang, themeMode }) => {
   const [coords, setCoords] = useState({ x: 720, y: 450 });
   const [timeStr, setTimeStr] = useState('12:00');
   const [temp, setTemp] = useState<string>('23°C');
+  const isDark = themeMode === 'night';
 
   useEffect(() => {
     const updateTime = () => {
@@ -22,7 +25,7 @@ export const ArchitecturalHud: React.FC<ArchitecturalHudProps> = ({ lang }) => {
         }).format(new Date());
         setTimeStr(fmt);
       } catch {
-        // Fallback already populated
+        // Fallback retained
       }
     };
     updateTime();
@@ -50,7 +53,7 @@ export const ArchitecturalHud: React.FC<ArchitecturalHudProps> = ({ lang }) => {
         }
       })
       .catch(() => {
-        // Graceful offline/fallback temperature retained
+        // Offline fallback retained
       });
     return () => {
       cancelled = true;
@@ -61,9 +64,9 @@ export const ArchitecturalHud: React.FC<ArchitecturalHudProps> = ({ lang }) => {
 
   return (
     <>
-      {/* Fixed Full-Viewport mix-blend-difference 3x3 Crosshair Grid */}
+      {/* Fixed Full-Viewport mix-blend-difference 3x3 Crosshair Grid (cloned from lethao HUD) */}
       <svg
-        className="pointer-events-none fixed inset-0 z-20 h-full w-full mix-blend-difference opacity-55"
+        className="pointer-events-none fixed inset-0 z-20 h-full w-full mix-blend-difference opacity-45"
         shapeRendering="crispEdges"
         aria-hidden="true"
       >
@@ -77,38 +80,46 @@ export const ArchitecturalHud: React.FC<ArchitecturalHudProps> = ({ lang }) => {
           ['33.333%', '66.666%'],
           ['66.666%', '66.666%'],
         ].map(([cx, cy], idx) => (
-          <g key={idx} opacity="0.45">
-            <line
-              x1={cx}
-              y1={cy}
-              x2={cx}
-              y2={cy}
-              stroke="#C0FE04"
-              strokeWidth="6"
-              strokeLinecap="square"
-            />
+          <g key={idx} opacity="0.55">
+            <line x1={cx} y1={cy} x2={cx} y2={cy} stroke="#C0FE04" strokeWidth="5" strokeLinecap="square" />
           </g>
         ))}
       </svg>
 
       {/* Fixed Bottom Telemetry Bar (GMT+7 Weather · Live Coords · SMIL Wireframe Globe) */}
       <div className="pointer-events-none fixed bottom-3 left-0 right-0 z-40 hidden px-4 sm:block sm:px-6 lg:px-8">
-        <div className="mx-auto flex max-w-7xl items-center justify-between font-mono text-[11px] uppercase tracking-wider text-[#F7F4EB]">
-          <div className="pointer-events-auto dotted-hover rounded-full border border-white/15 bg-[#05140F]/80 px-3 py-1 backdrop-blur-md shadow-lg">
+        <div className="mx-auto flex max-w-7xl items-center justify-between font-mono-2 text-[10px] uppercase tracking-wider">
+          <div
+            className={`pointer-events-auto dotted-hover rounded-full border px-3 py-1 backdrop-blur-md shadow-lg ${
+              isDark
+                ? 'border-white/15 bg-[#0F1111]/85 text-white'
+                : 'border-black/15 bg-[#FBFAF4]/90 text-[#0F1111]'
+            }`}
+          >
             <span>GMT+7 THÁI NGUYÊN {timeStr}</span>
-            <span className="ml-2 text-[#C0FE04]">{temp}</span>
-          </div>
-
-          <div className="pointer-events-auto dotted-hover rounded-full border border-white/15 bg-[#05140F]/80 px-3 py-1 tabular-nums backdrop-blur-md shadow-lg">
-            <span>{pad4(coords.x)} X </span>
-            <span className="text-[#C0FE04]">{pad4(coords.y)} Y</span>
+            <span className={`ml-2 ${isDark ? 'text-[#C0FE04]' : 'text-[#0077BC]'}`}>{temp}</span>
           </div>
 
           <div
-            className="pointer-events-auto flex items-center gap-2 rounded-full border border-white/15 bg-[#05140F]/80 p-1.5 text-[#C0FE04] backdrop-blur-md shadow-lg"
+            className={`pointer-events-auto dotted-hover rounded-full border px-3 py-1 tabular-nums backdrop-blur-md shadow-lg ${
+              isDark
+                ? 'border-white/15 bg-[#0F1111]/85 text-white'
+                : 'border-black/15 bg-[#FBFAF4]/90 text-[#0F1111]'
+            }`}
+          >
+            <span>{pad4(coords.x)} X </span>
+            <span className={isDark ? 'text-[#C0FE04]' : 'text-[#0077BC]'}>{pad4(coords.y)} Y</span>
+          </div>
+
+          <div
+            className={`pointer-events-auto flex items-center gap-2 rounded-full border p-1.5 backdrop-blur-md shadow-lg ${
+              isDark
+                ? 'border-white/15 bg-[#0F1111]/85 text-[#C0FE04]'
+                : 'border-black/15 bg-[#FBFAF4]/90 text-[#0077BC]'
+            }`}
             title={lang === 'en' ? 'Global Thai Nguyen Horizon' : 'Kết nối Thái Nguyên'}
           >
-            <svg width="24" height="24" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 32 32" fill="none" aria-hidden="true">
               <circle cx="16" cy="16" r="13" stroke="currentColor" strokeWidth="1.2" />
               <line x1="3" y1="16" x2="29" y2="16" stroke="currentColor" strokeWidth="0.9" />
               <line x1="16" y1="3" x2="16" y2="29" stroke="currentColor" strokeWidth="0.9" />

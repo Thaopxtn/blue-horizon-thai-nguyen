@@ -75,10 +75,28 @@ export const App: React.FC = () => {
   }, [lang]);
 
   useEffect(() => {
+    document.documentElement.classList.toggle('dark', themeMode === 'night');
+    document.documentElement.classList.toggle('light', themeMode === 'mist');
+  }, [themeMode]);
+
+  useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setSearchOpen((prev) => !prev);
+        return;
+      }
+      if (e.defaultPrevented || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+      const t = e.target as HTMLElement | null;
+      if (
+        t &&
+        (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)
+      ) {
+        return;
+      }
+      if (e.key.toLowerCase() === 's') {
+        const next = soundEngine.toggle();
+        setSoundPlaying(next);
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -126,17 +144,17 @@ export const App: React.FC = () => {
   return (
     <div
       className={`min-h-dvh transition-colors duration-500 ${
-        themeMode === 'mist' ? 'bg-[#F7F4EB]' : 'bg-[#071A14]'
+        themeMode === 'mist' ? 'bg-[#FBFAF4] text-[#0F1111]' : 'bg-[#0F1111] text-white'
       }`}
     >
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[2000] focus:rounded-xl focus:bg-[#C0FE04] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[#071A14]"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[2000] focus:rounded-xl focus:bg-[#C0FE04] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[#0F1111]"
       >
         {lang === 'en' ? 'Skip to main content' : 'Chuyển tới nội dung chính'}
       </a>
 
-      <ArchitecturalHud lang={lang} />
+      <ArchitecturalHud lang={lang} themeMode={themeMode} />
 
       <Navbar
         content={content}
@@ -161,7 +179,7 @@ export const App: React.FC = () => {
       />
 
       <main id="main-content">
-        <HeroSection content={content} />
+        <HeroSection content={content} themeMode={themeMode} />
         <SvgRouteSignature lang={lang} themeMode={themeMode} />
         <OverviewSection content={content} onOpenLightbox={handleOpenLightbox} />
         <DestinationsSection

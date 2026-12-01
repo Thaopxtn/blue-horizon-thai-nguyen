@@ -1,34 +1,168 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import type { Language } from '../data';
+import { loadMergedCenteredGltf } from '../utils/glassShader';
 
 interface WarpTunnelSectionProps {
   lang: Language;
 }
 
-const ScramblePhrase: React.FC<{ text: string; active: boolean }> = ({ text, active }) => {
-  const chars = Array.from(text);
+// Cloned from WarpSpeedTunnelShader.js
+const WARP_VERTEX_SHADER = `
+varying vec2 vUv;
+void main() {
+  vUv = uv;
+  gl_Position = vec4(position.xy, 0.0, 1.0);
+}
+`;
+
+const WARP_FRAGMENT_SHADER = `
+precision highp float;
+
+uniform float uTime;
+uniform float uSpeed;
+uniform float uIntensity;
+uniform vec2 uResolution;
+
+varying vec2 vUv;
+
+float hash(float n) {
+  return fract(sin(n) * 43758.5453123);
+}
+
+void main() {
+  vec2 centered = (vUv - 0.5) * vec2(uResolution.x / max(uResolution.y, 1.0), 1.0);
+  float angle = atan(centered.y, centered.x);
+  float dist = length(centered);
+
+  float numRays = 64.0;
+  float rayId = floor((angle / 6.2831853 + 0.5) * numRays);
+  float rayAngle = fract((angle / 6.2831853 + 0.5) * numRays) - 0.5;
+
+  float rayRand = hash(rayId * 13.37);
+  float raySpeed = 0.7 + rayRand * 1.4;
+  float progress = fract(uTime * uSpeed * raySpeed + rayRand * 10.0);
+
+  float thickness = smoothstep(0.32, 0.0, abs(rayAngle));
+  float radialMask = smoothstep(progress - 0.38, progress, dist) *
+                     (1.0 - smoothstep(progress, progress + 0.05, dist));
+
+  float flare = thickness * radialMask * smoothstep(0.04, 0.55, dist);
+
+  vec3 colorCyan = vec3(0.0, 0.95, 1.0);
+  vec3 colorViolet = vec3(0.75, 0.2, 1.0);
+  vec3 rayColor = mix(colorCyan, colorViolet, rayRand);
+
+  float alpha = flare * uIntensity * 0.85;
+  gl_FragColor = vec4(rayColor * flare * uIntensity, clamp(alpha, 0.0, 0.92));
+}
+`;
+
+// Cloned from cx cursor hyperspace stripe fragment shader in 4d3f3b68dbbde33a.js
+const CURSOR_STRIPE_VERT = `
+varying vec3 vWorldNormal;
+varying vec3 vEyeVector;
+void main() {
+  vec4 worldPos = modelMatrix * vec4(position, 1.0);
+  gl_Position = projectionMatrix * viewMatrix * worldPos;
+  vWorldNormal = normalize(modelMatrix * vec4(normal, 0.0)).xyz;
+  vEyeVector = normalize(worldPos.xyz - cameraPosition);
+}
+`;
+
+const CURSOR_STRIPE_FRAG = `
+precision highp float;
+
+uniform vec3 iResolution;
+uniform float iTime;
+uniform vec3 uAccentColor;
+uniform vec3 uStripeColorA;
+uniform vec3 uStripeColorB;
+uniform float uStripeReveal;
+uniform float uOpacity;
+uniform vec3 uLight;
+
+varying vec3 vWorldNormal;
+varying vec3 vEyeVector;
+
+float hash21(vec2 p) {
+  return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+}
+
+void main() {
+  vec2 R = max(iResolution.xy, vec2(1.0));
+  vec2 u = (gl_FragCoord.xy * 2.0 - R) / min(R.x, R.y);
+  vec2 polar = vec2(atan(u.y, u.x) / 3.0, length(u));
+  float cellDensity = 80.0;
+  float angleCoord = (6.0 - polar.x) * cellDensity;
+  float angleId = floor(angleCoord) + 0.5;
+  float angleCell = abs(fract(angleCoord) - 0.5);
+  float radialCoord = (6.0 - polar.y) * cellDensity;
+
+  float phaseBase = (radialCoord * 0.02 + angleId * 0.4) * fract(angleId * 0.61);
+  vec4 spark = max(1.0 - fract(vec4(7.0, 6.0, 4.0, 0.0) * 0.02 + phaseBase + iTime * 2.2) * 1.4, 0.0);
+  float channelMix = max(max(spark.r, spark.g), spark.b);
+  float star = smoothstep(0.1, 0.16, channelMix) * (1.0 - smoothstep(0.11, 0.17, angleCell));
+
+  float blend = hash21(vec2(angleId, 19.713));
+  vec3 stripes = mix(uStripeColorA, uStripeColorB, blend) * star * 1.8;
+
+  vec3 normal = normalize(vWorldNormal);
+  if (!gl_FrontFacing) normal = -normal;
+  vec3 eyeDir = normalize(vEyeVector);
+  vec3 lightDir = normalize(-uLight);
+  float spec = pow(abs(dot(normal, normalize(eyeDir + lightDir))), 90.0);
+  float fresnel = pow(1.0 - abs(dot(eyeDir, normal)), 3.0);
+
+  vec3 rgb = mix(uAccentColor, vec3(0.02), uStripeReveal * 0.85) + stripes + spec * 0.9 + fresnel * 0.45 * uStripeColorB;
+  gl_FragColor = vec4(rgb, uOpacity);
+}
+`;
+
+const StaggerPhrase: React.FC<{ lines: string[]; active: boolean; highlightIndex?: number }> = ({
+  lines,
+  active,
+  highlightIndex,
+}) => {
   return (
-    <span className="inline-flex flex-wrap justify-center">
-      {chars.map((ch, idx) => (
-        <span
-          key={`${text}-${idx}`}
-          className={active ? 'hsst-char hsst-char-visible' : 'hsst-char'}
-          style={{
-            animationDelay: `${((idx * 37) % 14) * 28}ms`,
-            minWidth: ch === ' ' ? '0.32em' : undefined,
-          }}
+    <div className="space-y-1 text-center">
+      {lines.map((line, lIdx) => (
+        <div
+          key={line}
+          className={`font-wdth-120 text-[9vw] font-medium leading-[0.98] tracking-tight sm:text-[6.2vw] lg:text-[4.6vw] ${
+            highlightIndex === lIdx ? 'text-[#C0FE04]' : 'text-white'
+          }`}
         >
-          {ch === ' ' ? '\u00A0' : ch}
-        </span>
+          {Array.from(line).map((ch, idx) => {
+            const delayMs = ((idx * 37 + lIdx * 5) % 14) * 32;
+            return (
+              <span
+                key={`${line}-${idx}`}
+                className="hsst-char"
+                style={{
+                  minWidth: ch === ' ' ? '0.28em' : undefined,
+                  opacity: active ? 1 : 0,
+                  animationName: active ? 'hsstFadeIn' : 'hsstFadeOut',
+                  animationDuration: '0.24s',
+                  animationDelay: `${delayMs}ms`,
+                  animationTimingFunction: 'linear',
+                  animationFillMode: 'forwards',
+                }}
+              >
+                {ch === ' ' ? '\u00A0' : ch}
+              </span>
+            );
+          })}
+        </div>
       ))}
-    </span>
+    </div>
   );
 };
 
 export const WarpTunnelSection: React.FC<WarpTunnelSectionProps> = ({ lang }) => {
   const sectionRef = useRef<HTMLElement | null>(null);
   const canvasWrapRef = useRef<HTMLDivElement | null>(null);
+  const progressRef = useRef(0);
   const [beat, setBeat] = useState(0);
 
   useEffect(() => {
@@ -37,10 +171,11 @@ export const WarpTunnelSection: React.FC<WarpTunnelSectionProps> = ({ lang }) =>
       if (!el) return;
       const rect = el.getBoundingClientRect();
       const total = Math.max(1, el.offsetHeight - window.innerHeight);
-      const progress = Math.min(1, Math.max(0, -rect.top / total));
-      if (progress < 0.25) setBeat(0);
-      else if (progress < 0.52) setBeat(1);
-      else if (progress < 0.78) setBeat(2);
+      const p = Math.min(1, Math.max(0, -rect.top / total));
+      progressRef.current = p;
+      if (p < 0.25) setBeat(0);
+      else if (p < 0.52) setBeat(1);
+      else if (p < 0.78) setBeat(2);
       else setBeat(3);
     };
     onScroll();
@@ -51,91 +186,129 @@ export const WarpTunnelSection: React.FC<WarpTunnelSectionProps> = ({ lang }) =>
   useEffect(() => {
     const container = canvasWrapRef.current;
     if (!container) return;
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const width = container.clientWidth || window.innerWidth;
     const height = container.clientHeight || window.innerHeight;
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(65, width / height, 0.1, 120);
-    camera.position.z = 5;
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
 
-    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: false });
+    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: false, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(dpr);
     renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
+    renderer.setClearColor(0x000000, 0);
     container.appendChild(renderer.domElement);
 
-    const streakCount = 460;
-    const positions = new Float32Array(streakCount * 6);
-    const colors = new Float32Array(streakCount * 6);
-    const palette = [new THREE.Color('#38bdf8'), new THREE.Color('#C0FE04'), new THREE.Color('#D4A853'), new THREE.Color('#58B7AC')];
+    const tunnelScene = new THREE.Scene();
+    const orthoCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 
-    for (let i = 0; i < streakCount; i++) {
-      const angle = Math.random() * Math.PI * 2;
-      const radius = 1.6 + Math.random() * 14;
-      const x = Math.cos(angle) * radius;
-      const y = Math.sin(angle) * radius;
-      const z = -Math.random() * 80;
-      const len = 1.4 + Math.random() * 2.5;
-      const c = palette[i % palette.length];
+    const warpMat = new THREE.ShaderMaterial({
+      uniforms: {
+        uTime: { value: 0 },
+        uSpeed: { value: 1.0 },
+        uIntensity: { value: 1.0 },
+        uResolution: { value: new THREE.Vector2(width, height) },
+      },
+      vertexShader: WARP_VERTEX_SHADER,
+      fragmentShader: WARP_FRAGMENT_SHADER,
+      transparent: true,
+      depthTest: false,
+      depthWrite: false,
+    });
+    const warpPlane = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), warpMat);
+    tunnelScene.add(warpPlane);
 
-      positions[i * 6] = x;
-      positions[i * 6 + 1] = y;
-      positions[i * 6 + 2] = z;
-      positions[i * 6 + 3] = x;
-      positions[i * 6 + 4] = y;
-      positions[i * 6 + 5] = z - len;
+    // 3D Striped Hyperspace Cursor Star (cursor.glb from cx component)
+    const starScene = new THREE.Scene();
+    const starCam = new THREE.PerspectiveCamera(45, width / Math.max(height, 1), 0.1, 100);
+    starCam.position.z = 16;
 
-      colors[i * 6] = c.r;
-      colors[i * 6 + 1] = c.g;
-      colors[i * 6 + 2] = c.b;
-      colors[i * 6 + 3] = c.r * 0.25;
-      colors[i * 6 + 4] = c.g * 0.25;
-      colors[i * 6 + 5] = c.b * 0.25;
-    }
+    const cursorStripeMat = new THREE.ShaderMaterial({
+      uniforms: {
+        iResolution: { value: new THREE.Vector3(width * dpr, height * dpr, 1) },
+        iTime: { value: 0 },
+        uAccentColor: { value: new THREE.Color('#009dff') },
+        uStripeColorA: { value: new THREE.Color('#00f2ff') },
+        uStripeColorB: { value: new THREE.Color('#c0fe04') },
+        uStripeReveal: { value: 0.9 },
+        uOpacity: { value: 0.92 },
+        uLight: { value: new THREE.Vector3(4, 9, 2) },
+      },
+      vertexShader: CURSOR_STRIPE_VERT,
+      fragmentShader: CURSOR_STRIPE_FRAG,
+      transparent: true,
+      side: THREE.DoubleSide,
+    });
 
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-    geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-    const lines = new THREE.LineSegments(
-      geo,
-      new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.78 })
-    );
-    scene.add(lines);
+    let starMesh: THREE.Mesh | null = null;
+    let disposed = false;
+
+    void loadMergedCenteredGltf('model/cursor.glb').then((res) => {
+      if (disposed || !res) return;
+      starMesh = new THREE.Mesh(res.geometry, cursorStripeMat);
+      starMesh.position.set(0, 0, -2);
+      starMesh.scale.set(0.45, 0.45, 0.45);
+      starScene.add(starMesh);
+    });
 
     const onResize = () => {
       if (!container) return;
       const w = container.clientWidth || window.innerWidth;
       const h = container.clientHeight || window.innerHeight;
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
+      const d = Math.min(window.devicePixelRatio || 1, 1.75);
+      renderer.setPixelRatio(d);
       renderer.setSize(w, h);
+      warpMat.uniforms.uResolution.value.set(w, h);
+      cursorStripeMat.uniforms.iResolution.value.set(w * d, h * d, 1);
+      starCam.aspect = w / Math.max(h, 1);
+      starCam.updateProjectionMatrix();
     };
     window.addEventListener('resize', onResize);
 
+    let lastY = window.scrollY;
+    let smoothedSpeed = 1.0;
+    let lastTime = performance.now();
     let rafId = 0;
-    const animate = () => {
-      const arr = geo.attributes.position.array as Float32Array;
-      if (!prefersReduced) {
-        for (let i = 0; i < streakCount; i++) {
-          arr[i * 6 + 2] += 0.42;
-          arr[i * 6 + 5] += 0.42;
-          if (arr[i * 6 + 5] > 5) {
-            const resetZ = -75 - Math.random() * 10;
-            const len = 1.6 + Math.random() * 2.4;
-            arr[i * 6 + 2] = resetZ;
-            arr[i * 6 + 5] = resetZ - len;
-          }
-        }
-        geo.attributes.position.needsUpdate = true;
+
+    const animate = (now: number) => {
+      rafId = window.requestAnimationFrame(animate);
+      const dt = Math.min((now - lastTime) / 1000, 0.06);
+      lastTime = now;
+
+      const curY = window.scrollY;
+      const deltaY = Math.abs(curY - lastY);
+      lastY = curY;
+      const targetSpeed = prefersReduced ? 0.25 : 0.75 + Math.min(deltaY * 0.04, 2.2);
+      smoothedSpeed += (targetSpeed - smoothedSpeed) * 0.1;
+
+      warpMat.uniforms.uTime.value = now * 0.001;
+      warpMat.uniforms.uSpeed.value = smoothedSpeed;
+      cursorStripeMat.uniforms.iTime.value = now * 0.001;
+
+      if (starMesh) {
+        const p = progressRef.current;
+        const targetScale = 0.28 + Math.sin(p * Math.PI) * 0.78;
+        const curScale = THREE.MathUtils.damp(starMesh.scale.x, targetScale, 8, dt);
+        starMesh.scale.set(curScale, curScale, curScale);
+        starMesh.rotation.y = p * Math.PI * 2 + now * 0.0005;
+        starMesh.rotation.z = THREE.MathUtils.degToRad(45) + p * Math.PI * 0.5;
       }
-      renderer.render(scene, camera);
-      if (!prefersReduced) rafId = window.requestAnimationFrame(animate);
+
+      renderer.clear();
+      renderer.autoClear = false;
+      renderer.render(tunnelScene, orthoCam);
+      renderer.render(starScene, starCam);
+      renderer.autoClear = true;
     };
-    animate();
+
+    rafId = window.requestAnimationFrame(animate);
 
     return () => {
+      disposed = true;
+      window.cancelAnimationFrame(rafId);
       window.removeEventListener('resize', onResize);
-      if (rafId) window.cancelAnimationFrame(rafId);
+      warpPlane.geometry.dispose();
+      warpMat.dispose();
+      cursorStripeMat.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === container) {
         container.removeChild(renderer.domElement);
@@ -143,118 +316,72 @@ export const WarpTunnelSection: React.FC<WarpTunnelSectionProps> = ({ lang }) =>
     };
   }, []);
 
-  const phrases =
-    lang === 'en'
-      ? {
-          p1: 'CRAFTED WITH PASSION',
-          p2: 'DEDICATED IN EVERY DETAIL',
-          p4: 'EXPLORE A BRIGHTER TOMORROW',
-          corners: [
-            '92 communes united across mountain and valley.',
-            '16 destinations mapped by local stewardship.',
-            'Clarity in pricing. Wonder in every mile.',
-            '51 ethnic cultures preserved through living tours.',
-          ],
-        }
-      : {
-          p1: 'SÁNG TẠO VỚI ĐAM MÊ',
-          p2: 'TẬN TÂM TRONG TỪNG HÀNH TRÌNH',
-          p4: 'VẠN DẶM BÌNH AN',
-          corners: [
-            '92 xã phường hội tụ từ đại ngàn đến phố thị.',
-            '16 điểm đến được tuyển chọn với tâm huyết bản địa.',
-            'Minh bạch chi phí. Trọn vẹn từng trải nghiệm.',
-            '51 sắc màu dân tộc gìn giữ qua du lịch xanh.',
-          ],
-        };
+  const stages = [
+    lang === 'en' ? ['Curating', 'with', 'passion'] : ['Sáng tạo', 'với', 'đam mê'],
+    lang === 'en' ? ['Rooted in', 'Thai Nguyen', 'heritage'] : ['Tận tâm', 'trong từng', 'hành trình'],
+    lang === 'en' ? ['DISCOVER', 'HORIZONS'] : ['VẠN SỰ', 'NHƯ Ý'],
+    lang === 'en' ? ['EXPLORE', 'A BRIGHTER', 'TOMORROW'] : ['CHẠM TỚI', 'CHÂN TRỜI', 'XANH'],
+  ];
 
   return (
     <section
+      id="hyper-space"
       ref={sectionRef}
-      className="warp-tunnel-section relative min-h-[2100px] bg-gradient-to-b from-[#041129] via-[#051B2E] to-[#071A14] text-white"
-      aria-label="Immersive Journey Transition"
+      className="relative h-[220vh] bg-[#0F1111] text-white"
     >
-      <div className="sticky top-0 flex h-dvh w-full items-center justify-center overflow-hidden">
-        <div ref={canvasWrapRef} className="pointer-events-none absolute inset-0" />
+      <div className="sticky top-0 flex h-dvh w-full flex-col items-center justify-center overflow-hidden px-4">
+        {/* Exact WarpSpeedShader + 3D Cursor Star */}
+        <div ref={canvasWrapRef} className="pointer-events-none absolute inset-0 z-0" aria-hidden="true" />
 
-        {/* Persistent Subtle Orbital Ellipses Frame (Full brightness on Beat 2) */}
+        {/* Subtle Dark Radial Scrim */}
+        <div
+          className="pointer-events-none absolute inset-0 z-0"
+          style={{
+            background:
+              'radial-gradient(circle at center, rgba(15,17,17,0.18) 0%, rgba(15,17,17,0.72) 70%, #0F1111 100%)',
+          }}
+        />
+
+        {/* Rotating Orbital Ellipse Wireframes (matching lethao hyper-space) */}
         <svg
-          width="344"
-          height="344"
-          viewBox="0 0 344 344"
+          className="rt-rotate-infinite pointer-events-none absolute h-[420px] w-[420px] opacity-28 sm:h-[580px] sm:w-[580px]"
+          viewBox="0 0 400 400"
           fill="none"
-          className={`pointer-events-none absolute transition-all duration-700 ${
-            beat === 2
-              ? 'scale-100 opacity-95 drop-shadow-[0_0_24px_rgba(192,254,4,0.4)]'
-              : 'scale-110 opacity-20'
-          }`}
           aria-hidden="true"
         >
-          <circle cx="172" cy="172" r="160" stroke="#C0FE04" strokeWidth="1.2" vectorEffect="non-scaling-stroke" />
-          <ellipse cx="172" cy="172" rx="160" ry="62" stroke="#D4A853" strokeWidth="1.2" vectorEffect="non-scaling-stroke" />
-          <ellipse
-            cx="172"
-            cy="172"
-            rx="160"
-            ry="62"
-            transform="rotate(60 172 172)"
-            stroke="#C0FE04"
-            strokeWidth="1.2"
-            vectorEffect="non-scaling-stroke"
-          />
-          <ellipse
-            cx="172"
-            cy="172"
-            rx="160"
-            ry="62"
-            transform="rotate(120 172 172)"
-            stroke="#58B7AC"
-            strokeWidth="1.2"
-            vectorEffect="non-scaling-stroke"
-          />
+          <ellipse cx="200" cy="200" rx="185" ry="62" stroke="#00f2ff" strokeWidth="1" strokeDasharray="5 7" />
+          <ellipse cx="200" cy="200" rx="62" ry="185" stroke="#c0fe04" strokeWidth="1" strokeDasharray="3 8" />
+          <circle cx="200" cy="200" r="142" stroke="rgba(255,255,255,0.2)" strokeWidth="1" />
         </svg>
 
-        {/* Stage Content */}
-        <div className="relative z-10 mx-auto w-full max-w-6xl px-6 text-center">
-          {beat === 0 && (
-            <h3 className="font-display text-3xl font-semibold tracking-wider text-white sm:text-5xl lg:text-6xl">
-              <ScramblePhrase text={phrases.p1} active={beat === 0} />
-            </h3>
-          )}
+        <div className="relative z-10 flex max-w-5xl flex-col items-center">
+          <span className="mb-8 rounded-full border border-[#C0FE04]/40 bg-[#0F1111]/75 px-4 py-1.5 font-mono-2 text-[10px] uppercase tracking-[0.26em] text-[#C0FE04] backdrop-blur-md">
+            {lang === 'en'
+              ? `WARP CORRIDOR · HANOI → THAI NGUYEN · 0${beat + 1} / 04`
+              : `HÀNH LANG TỐC ĐỘ · HÀ NỘI → THÁI NGUYÊN · 0${beat + 1} / 04`}
+          </span>
 
-          {beat === 1 && (
-            <h3 className="font-display text-3xl font-semibold tracking-wider text-[#C0FE04] sm:text-5xl lg:text-6xl">
-              <ScramblePhrase text={phrases.p2} active={beat === 1} />
-            </h3>
-          )}
+          <div className="min-h-[210px] flex items-center justify-center sm:min-h-[260px]">
+            <StaggerPhrase
+              key={beat}
+              lines={stages[beat]}
+              active
+              highlightIndex={beat >= 2 ? 0 : 1}
+            />
+          </div>
 
-          {beat === 2 && (
-            <div className="relative mx-auto flex max-w-4xl flex-col items-center justify-center">
-              <div className="h-[220px]" aria-hidden="true" />
-              <div className="mt-6 grid w-full gap-4 text-left font-mono text-xs text-white/85 sm:grid-cols-2 lg:grid-cols-4">
-                {phrases.corners.map((c, idx) => (
-                  <div key={idx} className="rounded-xl border border-white/15 bg-black/50 p-3 backdrop-blur-sm">
-                    <span className="block text-[10px] text-[#C0FE04]">0{idx + 1}</span>
-                    <span className="mt-1 block leading-relaxed">{c}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
+          <p className="mt-8 max-w-xl text-center text-sm text-white/75 sm:text-base">
+            {lang === 'en'
+              ? 'From Hanoi’s Red River Delta to mist-draped Tan Cuong tea ridges, Lake Nui Coc, and Ba Be limestone mirrors in just 90 minutes.'
+              : 'Từ đồng bằng sông Hồng đến những đồi chè Tân Cương, Hồ Núi Cốc và mặt gương Ba Bể chỉ trong 90 phút di chuyển.'}
+          </p>
 
-          {beat === 3 && (
-            <h3 className="font-display text-3xl font-semibold tracking-wider text-[#F2D28B] sm:text-5xl lg:text-6xl">
-              <ScramblePhrase text={phrases.p4} active={beat === 3} />
-            </h3>
-          )}
-
-          {/* Subtle progress indicator */}
-          <div className="mt-10 flex items-center justify-center gap-2">
-            {[0, 1, 2, 3].map((step) => (
+          <div className="mt-7 flex items-center gap-2.5">
+            {stages.map((_, idx) => (
               <span
-                key={step}
-                className={`h-1.5 rounded-full transition-all ${
-                  beat === step ? 'w-10 bg-[#C0FE04]' : 'w-2.5 bg-white/30'
+                key={idx}
+                className={`h-1.5 rounded-full transition-all duration-300 ${
+                  beat === idx ? 'w-10 bg-[#C0FE04]' : 'w-2.5 bg-white/25'
                 }`}
               />
             ))}

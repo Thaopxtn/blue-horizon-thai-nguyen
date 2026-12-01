@@ -1,46 +1,190 @@
 @import "tailwindcss";
 @import "leaflet/dist/leaflet.css";
 
-@theme {
-  --font-display: "Cormorant Garamond", "Playfair Display", Georgia, serif;
-  --font-serif-editorial: "Playfair Display", "Cormorant Garamond", Georgia, serif;
-  --font-sans: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
-
-  --color-canopy: #071A14;
-  --color-emerald-deep: #0F2D23;
-  --color-emerald-mid: #164032;
-  --color-jade: #2A7B76;
-  --color-horizon: #1E5B70;
-  --color-ivory: #F7F4EB;
-  --color-mist: #EFEAD8;
-  --color-gold: #D4A853;
-  --color-gold-deep: #9E7426;
-  --color-ink: #13221C;
-  --color-ink-muted: #465B52;
+@font-face {
+  font-family: "tiktok";
+  src: url("/blue-horizon-thai-nguyen/fonts/TikTokSans.ttf") format("truetype");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: block;
 }
 
-:root {
-  color-scheme: dark light;
+@font-face {
+  font-family: "mono";
+  src: url("/blue-horizon-thai-nguyen/fonts/GeistMono[wght].ttf") format("truetype");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: "tronica-mono";
+  src: url("/blue-horizon-thai-nguyen/fonts/DepartureMono-Regular.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+
+@theme {
+  --font-sans: "tiktok", system-ui, -apple-system, sans-serif;
+  --font-display: "tiktok", system-ui, -apple-system, sans-serif;
+  --font-serif-editorial: "tiktok", Georgia, serif;
+  --font-mono: "mono", ui-monospace, monospace;
+  --font-mono-2: "tronica-mono", "mono", ui-monospace, monospace;
+
+  --color-l1: var(--label-1);
+  --color-l2: var(--label-2);
+  --color-l3: var(--label-3);
+  --color-l4: var(--label-4);
+  --color-line: var(--line);
+  --color-b1: var(--background-1);
+  --color-be: var(--background-elevated);
+  --color-selection: var(--selection-bg);
+
+  --color-canopy: #0f1111;
+  --color-emerald-deep: #191b1b;
+  --color-emerald-mid: #164032;
+  --color-jade: #009dff;
+  --color-horizon: #64c3ff;
+  --color-ivory: #fbfaf4;
+  --color-mist: #efede7;
+  --color-gold: #c0fe04;
+  --color-gold-deep: #84b300;
+  --color-ink: #0f1111;
+  --color-ink-muted: #5a5e5e;
+
+  --ease-66: cubic-bezier(0.66, 0, 0.01, 1);
+}
+
+/* Exact lethao-virid.vercel.app theme variables */
+:root,
+html.light {
+  color-scheme: light;
+  --label: 0, 0, 0;
+  --label-d: 54, 54, 48;
+  --background-deep: 251, 250, 244;
+  --label-1: rgba(var(--label), 1);
+  --label-2: rgba(var(--label-d), 0.6);
+  --label-3: rgba(var(--label-d), 0.36);
+  --label-4: rgba(var(--label-d), 0.18);
+  --line: rgba(var(--label-d), 0.12);
+  --background-1: rgb(var(--background-deep));
+  --background-elevated: #efede7;
+  --selection-bg: #c0fe04;
+  --cubic-66: cubic-bezier(0.66, 0, 0.01, 1);
+}
+
+html.dark {
+  color-scheme: dark;
+  --label: 255, 255, 255;
+  --label-d: 230, 232, 232;
+  --background-deep: 15, 17, 17;
+  --label-1: rgba(var(--label), 1);
+  --label-2: rgba(var(--label-d), 0.62);
+  --label-3: rgba(var(--label-d), 0.34);
+  --label-4: rgba(var(--label-d), 0.16);
+  --line: rgba(var(--label-d), 0.09);
+  --background-1: rgb(var(--background-deep));
+  --background-elevated: #191b1b;
+  --selection-bg: #c0fe04;
+  --cubic-66: cubic-bezier(0.66, 0, 0.01, 1);
 }
 
 html {
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
   font-family: var(--font-sans);
   overflow-x: clip;
+  background-color: var(--background-1);
+  color: var(--label-1);
 }
 
 body {
   margin: 0;
   overflow-x: clip;
-  background-color: #071A14;
-  color: #F4F1E8;
+  background-color: var(--background-1);
+  color: var(--label-1);
+  transition: background-color 320ms ease, color 320ms ease;
+}
+
+::selection {
+  background-color: var(--selection-bg);
+  color: #000000;
+}
+
+.font-mono-2 {
+  font-family: var(--font-mono-2);
+}
+
+.bg-selection {
+  background-color: var(--selection-bg);
+}
+
+.bg-b1 {
+  background-color: var(--background-1);
+}
+
+.bg-be {
+  background-color: var(--background-elevated);
+}
+
+.text-l1 {
+  color: var(--label-1);
+}
+
+.text-l2 {
+  color: var(--label-2);
+}
+
+.text-l3 {
+  color: var(--label-3);
+}
+
+.border-line {
+  border-color: var(--line);
+}
+
+/* Signature wide TikTokSans variable axis */
+.font-wdth-120 {
+  font-family: var(--font-sans);
+  font-variation-settings: "wdth" 120;
+}
+
+/* Dotted architectural hover underline / frame from lethao */
+.dotted-hover {
+  position: relative;
+}
+.dotted-hover::before {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border: 2px dotted transparent;
+  border-radius: inherit;
+  pointer-events-none: none;
+  pointer-events: none;
+  transition: border-color 180ms ease;
+}
+.dotted-hover:hover::before,
+.dotted-hover:focus-visible::before {
+  border-color: var(--label-1);
+}
+
+.dotted-link {
+  position: relative;
+}
+.dotted-link::before {
+  content: "";
+  position: absolute;
+  inset: -4px -8px;
+  border-bottom: 2px dotted transparent;
+  pointer-events: none;
+  transition: border-color 160ms ease;
+}
+.dotted-link:hover::before,
+.dotted-link:focus-visible::before {
+  border-bottom-color: var(--label-1);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
@@ -48,64 +192,119 @@ body {
   }
 }
 
-/* Custom Editorial Scrollbar */
+/* Custom Scrollbar matching #0F1111 + #C0FE04 */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
 }
 ::-webkit-scrollbar-track {
-  background: #071A14;
+  background: var(--background-1);
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(212, 168, 83, 0.35);
+  background: rgba(192, 254, 4, 0.32);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(212, 168, 83, 0.65);
+  background: rgba(192, 254, 4, 0.72);
 }
 
 /* Accessible visible focus rings */
 :focus-visible {
-  outline: 2px solid #D4A853;
+  outline: 2px solid #c0fe04;
   outline-offset: 3px;
 }
 
-/* Custom subtle grain texture overlay */
-.tea-grain {
-  background-image: radial-gradient(rgba(212, 168, 83, 0.08) 1px, transparent 0);
-  background-size: 28px 28px;
+/* Self-drawing SVG stroke animation cloned from SvgSignatureAnimation.js */
+@keyframes svg-sign-show {
+  to {
+    opacity: 1;
+  }
 }
 
-/* Topographic SVG pattern utility */
-.topo-surface {
-  background-color: #092019;
-  background-image:
-    radial-gradient(ellipse at 20% 20%, rgba(42, 123, 118, 0.22) 0%, transparent 55%),
-    radial-gradient(ellipse at 85% 75%, rgba(212, 168, 83, 0.14) 0%, transparent 50%);
+@keyframes svg-sign-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.svg-sign__path {
+  opacity: 0;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.svg-sign.is-drawing .svg-sign__path {
+  animation:
+    svg-sign-show 0s linear var(--path-delay, 0s) forwards,
+    svg-sign-draw var(--path-dur, 1s) cubic-bezier(0.65, 0, 0.35, 1) var(--path-delay, 0s) forwards;
+}
+
+/* Staggered Warp Tunnel character reveal cloned from HyperSpaceStaggerText */
+@keyframes hsstFadeIn {
+  0% { opacity: 0; }
+  32% { opacity: 0.22; }
+  62% { opacity: 0.55; }
+  to { opacity: 1; }
+}
+
+@keyframes hsstFadeOut {
+  0% { opacity: 1; }
+  38% { opacity: 0.62; }
+  72% { opacity: 0.28; }
+  to { opacity: 0; }
+}
+
+.hsst-char {
+  display: inline-block;
+}
+
+/* Orbital wireframe rotation */
+@keyframes rtSpin {
+  0% { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.rt-rotate-infinite {
+  transform-box: fill-box;
+  transform-origin: 50%;
+  will-change: transform;
+  animation: 12s linear infinite rtSpin;
+  display: inline-block;
+}
+
+@keyframes ltBlink {
+  0% { opacity: 1; }
+  50% { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.lt-blink {
+  animation: 1s step-end infinite ltBlink;
 }
 
 /* Leaflet editorial styling */
 .leaflet-container {
   font-family: var(--font-sans) !important;
-  background: #0a221a !important;
+  background: #0f1111 !important;
 }
 
 .leaflet-popup-content-wrapper {
-  background: #0F2D23 !important;
-  color: #F7F4EB !important;
-  border: 1px solid rgba(212, 168, 83, 0.35);
+  background: #141717 !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(192, 254, 4, 0.4);
   border-radius: 16px !important;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45) !important;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.55) !important;
   padding: 4px !important;
 }
 
 .leaflet-popup-tip {
-  background: #0F2D23 !important;
-  border: 1px solid rgba(212, 168, 83, 0.25);
+  background: #141717 !important;
+  border: 1px solid rgba(192, 254, 4, 0.25);
 }
 
 .leaflet-popup-close-button {
-  color: #D4A853 !important;
+  color: #c0fe04 !important;
   font-size: 18px !important;
   padding: 6px 8px !important;
 }
@@ -119,61 +318,11 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Dotted architectural hover border inspired by lethao-virid.vercel.app */
-.dotted-hover {
-  position: relative;
-}
-.dotted-hover::before {
-  content: "";
-  position: absolute;
-  inset: -2px;
-  border: 2px dotted transparent;
-  border-radius: inherit;
-  pointer-events: none;
-  transition: border-color 180ms ease;
-}
-.dotted-hover:hover::before,
-.dotted-hover:focus-visible::before {
-  border-color: #C0FE04;
-}
-
-/* Self-drawing SVG stroke animation */
-@keyframes svg-sign-draw {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
-.svg-sign-path {
-  stroke-dasharray: var(--path-len, 1000);
-  stroke-dashoffset: var(--path-len, 1000);
-}
-
-.svg-sign-active .svg-sign-path {
-  animation: svg-sign-draw var(--path-dur, 1.4s) cubic-bezier(0.22, 1, 0.36, 1) var(--path-delay, 0s) forwards;
-}
-
-/* Staggered Warp Tunnel character reveal */
-@keyframes hsstFadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(10px) scale(0.95);
-    filter: blur(4px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-    filter: blur(0);
-  }
-}
-
-.hsst-char {
-  display: inline-block;
-  opacity: 0;
-}
-
-.hsst-char-visible {
-  animation: hsstFadeIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+.topo-surface {
+  background-color: #0f1111;
+  background-image:
+    radial-gradient(ellipse at 20% 15%, rgba(0, 157, 255, 0.14) 0%, transparent 55%),
+    radial-gradient(ellipse at 85% 75%, rgba(192, 254, 4, 0.08) 0%, transparent 50%);
 }
 
 /* Lenis smooth scroll base */
@@ -184,4 +333,3 @@ html.lenis body {
 .lenis.lenis-smooth {
   scroll-behavior: auto !important;
 }
-

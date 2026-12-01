@@ -1,105 +1,106 @@
-// Procedural Web Audio nature breeze & pentatonic tea-garden chimes (no external MP3 required)
+// Direct clone of lethao BGM audio player (`bgm.mp3`, loop, vol 0.35) with safe procedural fallback
 
-class TeaSoundEngine {
-  private ctx: AudioContext | null = null;
-  private masterGain: GainNode | null = null;
-  private timerId: number | null = null;
+class BgmSoundEngine {
+  private audioEl: HTMLAudioElement | null = null;
+  private objectUrl: string | null = null;
+  private fallbackCtx: AudioContext | null = null;
+  private fallbackTimer: number | null = null;
   private active = false;
+  private loadingPromise: Promise<void> | null = null;
 
   isPlaying(): boolean {
     return this.active;
+  }
+
+  private async ensureAudio(): Promise<void> {
+    if (this.audioEl) return;
+    if (this.loadingPromise) return this.loadingPromise;
+
+    this.loadingPromise = (async () => {
+      try {
+        const res = await fetch('bgm.mp3');
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const blob = await res.blob();
+        this.objectUrl = URL.createObjectURL(blob);
+        const audio = new Audio(this.objectUrl);
+        audio.loop = true;
+        audio.volume = 0.35;
+        this.audioEl = audio;
+      } catch {
+        this.audioEl = null;
+      }
+    })();
+
+    return this.loadingPromise;
   }
 
   toggle(): boolean {
     if (this.active) {
       this.stop();
     } else {
-      this.start();
+      void this.start();
     }
     return this.active;
   }
 
-  start(): void {
+  async start(): Promise<void> {
     if (this.active) return;
-    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    this.active = true;
+
+    await this.ensureAudio();
+    if (!this.active) return;
+
+    if (this.audioEl) {
+      try {
+        await this.audioEl.play();
+        return;
+      } catch {
+        // Fallback to Web Audio ambient chimes if play fails
+      }
+    }
+
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     if (!AudioCtx) return;
-
-    if (!this.ctx) {
-      this.ctx = new AudioCtx();
-    }
-    if (this.ctx.state === 'suspended') {
-      void this.ctx.resume();
+    if (!this.fallbackCtx) this.fallbackCtx = new AudioCtx();
+    if (this.fallbackCtx.state === 'suspended') {
+      void this.fallbackCtx.resume();
     }
 
-    const master = this.ctx.createGain();
-    master.gain.setValueAtTime(0.0001, this.ctx.currentTime);
-    master.gain.exponentialRampToValueAtTime(0.18, this.ctx.currentTime + 1.2);
-    master.connect(this.ctx.destination);
-    this.masterGain = master;
-
-    // Soft filtered mountain breeze
-    const bufferSize = this.ctx.sampleRate * 2;
-    const noiseBuffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
-    const data = noiseBuffer.getChannelData(0);
-    let lastOut = 0;
-    for (let i = 0; i < bufferSize; i++) {
-      const white = Math.random() * 2 - 1;
-      data[i] = (lastOut + 0.02 * white) / 1.02;
-      lastOut = data[i];
-      data[i] *= 1.8;
-    }
-
-    const noise = this.ctx.createBufferSource();
-    noise.buffer = noiseBuffer;
-    noise.loop = true;
-    const filter = this.ctx.createBiquadFilter();
-    filter.type = 'lowpass';
-    filter.frequency.value = 340;
-    const noiseGain = this.ctx.createGain();
-    noiseGain.gain.value = 0.25;
-    noise.connect(filter);
-    filter.connect(noiseGain);
-    noiseGain.connect(master);
-    noise.start();
-
-    // Gentle Vietnamese pentatonic notes (D4, E4, G4, A4, B4, D5)
     const freqs = [293.66, 329.63, 392.0, 440.0, 493.88, 587.33];
-    const playNote = () => {
-      if (!this.ctx || !this.masterGain || !this.active) return;
-      const now = this.ctx.currentTime;
-      const osc = this.ctx.createOscillator();
-      const gain = this.ctx.createGain();
+    const playTone = () => {
+      if (!this.fallbackCtx || !this.active) return;
+      const now = this.fallbackCtx.currentTime;
+      const osc = this.fallbackCtx.createOscillator();
+      const gain = this.fallbackCtx.createGain();
       osc.type = 'sine';
       osc.frequency.value = freqs[Math.floor(Math.random() * freqs.length)];
       gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(0.14, now + 0.15);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.8);
+      gain.gain.exponentialRampToValueAtTime(0.12, now + 0.15);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.6);
       osc.connect(gain);
-      gain.connect(this.masterGain);
+      gain.connect(this.fallbackCtx.destination);
       osc.start(now);
-      osc.stop(now + 2.9);
+      osc.stop(now + 2.7);
     };
-
-    this.active = true;
-    playNote();
-    this.timerId = window.setInterval(playNote, 2600);
+    playTone();
+    this.fallbackTimer = window.setInterval(playTone, 2500);
   }
 
   stop(): void {
     this.active = false;
-    if (this.timerId !== null) {
-      window.clearInterval(this.timerId);
-      this.timerId = null;
+    if (this.audioEl) {
+      this.audioEl.pause();
     }
-    if (this.ctx && this.masterGain) {
-      try {
-        this.masterGain.gain.setValueAtTime(0.0001, this.ctx.currentTime);
-        void this.ctx.suspend();
-      } catch {
-        // Ignore cleanup failures
-      }
+    if (this.fallbackTimer !== null) {
+      window.clearInterval(this.fallbackTimer);
+      this.fallbackTimer = null;
+    }
+    if (this.fallbackCtx && this.fallbackCtx.state === 'running') {
+      void this.fallbackCtx.suspend().catch(() => {});
     }
   }
 }
 
-export const soundEngine = new TeaSoundEngine();
+export const soundEngine = new BgmSoundEngine();

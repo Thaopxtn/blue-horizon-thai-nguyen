@@ -11,6 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import type { DestinationItem, MediaAsset, SiteContent } from '../data';
+import { WorkMeshCanvas, type WorkLayerEntry } from './WorkMeshCanvas';
 
 interface DestinationsSectionProps {
   content: SiteContent;
@@ -36,6 +37,10 @@ export const DestinationsSection: React.FC<DestinationsSectionProps> = ({
   const tileLayerRef = useRef<L.TileLayer | null>(null);
   const markersLayerRef = useRef<L.LayerGroup | null>(null);
 
+  const gridRef = useRef<HTMLDivElement | null>(null);
+  const workLayersRef = useRef<Map<string, WorkLayerEntry>>(new Map());
+  const [workVersion, setWorkVersion] = useState(0);
+
   const filteredDestinations = useMemo(() => {
     return destinationsSection.items.filter((item) => {
       if (regionFilter !== 'all' && item.region !== regionFilter) return false;
@@ -43,6 +48,10 @@ export const DestinationsSection: React.FC<DestinationsSectionProps> = ({
       return true;
     });
   }, [destinationsSection.items, regionFilter, categoryFilter]);
+
+  useEffect(() => {
+    setWorkVersion((v) => v + 1);
+  }, [filteredDestinations]);
 
   const activeModalItem: DestinationItem | null = useMemo(() => {
     if (!selectedDestinationId) return null;
@@ -206,7 +215,7 @@ export const DestinationsSection: React.FC<DestinationsSectionProps> = ({
 
         {/* Interactive Split Map & Spotlight Card */}
         <div className="mt-8 grid gap-6 lg:grid-cols-12">
-          <div className="relative overflow-hidden rounded-3xl border border-[#D4A853]/30 bg-[#0A221A] shadow-2xl lg:col-span-7">
+          <div className="relative isolate overflow-hidden rounded-3xl border border-[#D4A853]/30 bg-[#0A221A] shadow-2xl lg:col-span-7">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-[#071A14]/90 px-5 py-3">
               <div className="flex items-center gap-2">
                 <Navigation className="h-4 w-4 text-[#D4A853]" />
@@ -293,8 +302,14 @@ export const DestinationsSection: React.FC<DestinationsSectionProps> = ({
           )}
         </div>
 
-        {/* Staggered Asymmetric 12-Column Editorial Portfolio Grid + Dual-Photo Hover Swap */}
-        <div className="mt-10 grid grid-cols-12 gap-5">
+        {/* Staggered Asymmetric 12-Column Editorial Portfolio Grid + WebGL Halftone Dot Morph */}
+        <WorkMeshCanvas
+          sectionRef={gridRef}
+          layersRef={workLayersRef}
+          layersVersion={workVersion}
+          paused={Boolean(activeModalItem)}
+        />
+        <div ref={gridRef} className="relative mt-10 grid grid-cols-12 gap-5">
           {filteredDestinations.map((dest, idx) => {
             const isPinned = dest.id === focusedDest?.id;
             const spanCycle = [
@@ -315,15 +330,37 @@ export const DestinationsSection: React.FC<DestinationsSectionProps> = ({
             return (
               <article
                 key={dest.id}
+                onMouseEnter={() => {
+                  const e = workLayersRef.current.get(dest.id);
+                  if (e) e.hovered = true;
+                }}
+                onMouseLeave={() => {
+                  const e = workLayersRef.current.get(dest.id);
+                  if (e) e.hovered = false;
+                }}
                 className={`${spanClass} dotted-hover group flex flex-col justify-between overflow-hidden rounded-2xl border transition-all duration-300 ${
                   isPinned
-                    ? 'border-[#C0FE04] bg-[#0F2D23] shadow-lg shadow-[#C0FE04]/10'
-                    : 'border-white/10 bg-[#0B241B]/90 hover:-translate-y-1 hover:border-[#C0FE04]/70'
+                    ? 'border-[#C0FE04] bg-[#141717] shadow-lg shadow-[#C0FE04]/10'
+                    : 'border-white/10 bg-[#141717]/90 hover:-translate-y-1 hover:border-[#C0FE04]/70'
                 }`}
               >
                 <div>
                   <button
                     type="button"
+                    ref={(el) => {
+                      const prev = workLayersRef.current.get(dest.id);
+                      if (el) {
+                        workLayersRef.current.set(dest.id, {
+                          key: dest.id,
+                          imageUrl: dest.heroImage.src,
+                          hoverImageUrl: secondaryImg,
+                          el,
+                          hovered: prev?.hovered ?? false,
+                        });
+                      } else if (prev) {
+                        workLayersRef.current.delete(dest.id);
+                      }
+                    }}
                     onClick={() => handleFocusPin(dest)}
                     className="relative block h-52 w-full cursor-pointer overflow-hidden text-left sm:h-56"
                   >
@@ -331,56 +368,45 @@ export const DestinationsSection: React.FC<DestinationsSectionProps> = ({
                       src={dest.heroImage.src}
                       alt={dest.name}
                       loading="lazy"
-                      className={`h-full w-full object-cover transition-all duration-500 ${
-                        hasSwap ? 'group-hover:scale-105 group-hover:opacity-0' : 'group-hover:scale-105'
-                      }`}
+                      className="h-full w-full object-cover"
                     />
-                    {hasSwap && (
-                      <img
-                        src={secondaryImg}
-                        alt={dest.gallery[1]?.caption ?? dest.name}
-                        loading="lazy"
-                        className="absolute inset-0 h-full w-full scale-105 object-cover opacity-0 transition-all duration-500 group-hover:scale-100 group-hover:opacity-100"
-                      />
-                    )}
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#0B241B] via-transparent to-black/30" />
-                    <span className="absolute left-3 top-3 rounded bg-[#C0FE04] px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#071A14]">
+                    <span className="absolute left-3 top-3 z-20 rounded bg-[#C0FE04] px-2 py-0.5 font-mono-2 text-[10px] font-bold uppercase tracking-wider text-[#0F1111]">
                       #{dest.order.toString().padStart(2, '0')} · {dest.category.toUpperCase()}
                     </span>
-                    <span className="absolute bottom-2.5 right-3 rounded-full bg-black/65 px-2.5 py-0.5 font-mono text-[10px] text-white/90">
+                    <span className="absolute bottom-2.5 right-3 z-20 rounded-full bg-black/70 px-2.5 py-0.5 font-mono-2 text-[10px] text-white/90">
                       {hasSwap
                         ? content.lang === 'en'
-                          ? `Hover Swap · ${dest.gallery.length} photos`
-                          : `Đổi ảnh · ${dest.gallery.length} ảnh`
+                          ? `DOT MORPH · ${dest.gallery.length}`
+                          : `ĐỔI ẢNH · ${dest.gallery.length}`
                         : `${dest.gallery.length} ${content.lang === 'en' ? 'photo' : 'ảnh'}`}
                     </span>
                   </button>
 
-                  <div className="p-5">
-                    <div className="font-mono text-[10px] uppercase tracking-wider text-[#77B99D]">
+                  <div className="relative z-20 p-5">
+                    <div className="font-mono-2 text-[10px] uppercase tracking-wider text-[#64C3FF]">
                       {dest.locationLabel}
                     </div>
-                    <h3 className="mt-1 font-display text-2xl font-semibold leading-snug text-[#F7F4EB]">
+                    <h3 className="mt-1 font-wdth-120 text-2xl font-medium leading-snug text-white">
                       {dest.name}
                     </h3>
-                    <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[#F4F1E8]/78 sm:text-sm">
+                    <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[#E6E8E8]/72 sm:text-sm">
                       {dest.summary}
                     </p>
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between border-t border-white/10 px-5 py-3">
+                <div className="relative z-20 flex items-center justify-between border-t border-white/10 px-5 py-3">
                   <button
                     type="button"
                     onClick={() => handleFocusPin(dest)}
-                    className="cursor-pointer font-mono text-[11px] uppercase tracking-wider text-[#77B99D] hover:text-[#C0FE04]"
+                    className="cursor-pointer font-mono-2 text-[11px] uppercase tracking-wider text-[#64C3FF] hover:text-[#C0FE04]"
                   >
                     {content.lang === 'en' ? 'Locate on Map' : 'Định vị'}
                   </button>
                   <button
                     type="button"
                     onClick={() => onSelectDestination(dest.id)}
-                    className="cursor-pointer rounded-lg bg-white/10 px-3.5 py-1.5 font-mono text-[11px] font-semibold uppercase text-[#F7F4EB] transition hover:bg-[#C0FE04] hover:text-[#071A14]"
+                    className="cursor-pointer rounded-lg bg-white/10 px-3.5 py-1.5 font-mono-2 text-[11px] font-semibold uppercase text-white transition hover:bg-[#C0FE04] hover:text-[#0F1111]"
                   >
                     {content.lang === 'en' ? 'Full Guide ↗' : 'Chi tiết ↗'}
                   </button>

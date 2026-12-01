@@ -18,7 +18,7 @@ interface NavbarProps {
   onOpenPlanner: () => void;
 }
 
-const SOUND_FRAMES = ['-', '/', '|', '\\'];
+const SOUND_FRAMES = ['|', '/', '-', '\\'];
 
 export const Navbar: React.FC<NavbarProps> = ({
   content,
@@ -35,6 +35,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [mobileOpen, setMobileOpen] = useState(false);
   const [progress, setProgress] = useState(0);
   const [spinIdx, setSpinIdx] = useState(0);
+  const isDark = themeMode === 'night';
 
   useEffect(() => {
     const onScroll = () => {
@@ -52,7 +53,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     if (!soundPlaying) return;
     const id = window.setInterval(() => {
       setSpinIdx((i) => (i + 1) % SOUND_FRAMES.length);
-    }, 220);
+    }, 120);
     return () => window.clearInterval(id);
   }, [soundPlaying]);
 
@@ -64,10 +65,12 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
+      className={`fixed inset-x-0 top-0 z-[900] transition-all duration-300 ${
         scrolled
-          ? 'border-b border-white/10 bg-[#05140F]/90 py-2.5 shadow-xl shadow-black/25 backdrop-blur-xl'
-          : 'bg-gradient-to-b from-[#041129]/85 via-[#071A14]/45 to-transparent py-4'
+          ? isDark
+            ? 'border-b border-white/10 bg-[#0F1111]/90 py-2.5 shadow-xl shadow-black/40 backdrop-blur-xl'
+            : 'border-b border-black/10 bg-[#FBFAF4]/90 py-2.5 shadow-xl shadow-black/10 backdrop-blur-xl'
+          : 'bg-transparent py-4'
       }`}
     >
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 sm:px-6 lg:px-8">
@@ -79,24 +82,26 @@ export const Navbar: React.FC<NavbarProps> = ({
           }}
           className="dotted-hover group flex shrink-0 cursor-pointer items-center gap-2.5 rounded-xl px-1.5 py-0.5 focus-visible:outline-none"
         >
-          <BrandLogo size={40} className="shrink-0 transition-transform duration-300 group-hover:scale-105" />
+          <BrandLogo size={38} className="shrink-0 transition-transform duration-300 group-hover:scale-105" />
           <div className="whitespace-nowrap leading-tight">
-            <span className="block font-display text-lg font-semibold tracking-wide text-[#F7F4EB] sm:text-xl">
+            <span className={`block font-wdth-120 text-base font-medium tracking-tight sm:text-lg ${isDark ? 'text-white' : 'text-[#0F1111]'}`}>
               <TextScramble text={content.nav.brandName} triggerOnView={false} />
             </span>
-            <span className="block font-mono text-[9px] uppercase tracking-[0.2em] text-[#C0FE04]">
+            <span className={`block font-mono-2 text-[9px] uppercase tracking-[0.2em] ${isDark ? 'text-[#C0FE04]' : 'text-[#0077BC]'}`}>
               {content.nav.brandTagline}
             </span>
           </div>
         </a>
 
-        <nav className="hidden items-center gap-0.5 lg:flex" aria-label="Primary navigation">
+        <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary navigation">
           {content.nav.links.map((link) => (
             <button
               key={link.id}
               type="button"
               onClick={() => jumpTo(link.id)}
-              className="dotted-hover shrink-0 cursor-pointer whitespace-nowrap rounded-lg px-2.5 py-1.5 font-mono text-[11px] uppercase tracking-wider text-[#F4F1E8]/85 transition-colors hover:text-[#C0FE04]"
+              className={`dotted-link shrink-0 cursor-pointer whitespace-nowrap px-2.5 py-1.5 font-mono-2 text-[10px] uppercase tracking-[0.14em] transition-colors ${
+                isDark ? 'text-white/75 hover:text-[#C0FE04]' : 'text-[#0F1111]/75 hover:text-[#0077BC]'
+              }`}
             >
               <TextScramble text={link.label} triggerOnView={false} />
             </button>
@@ -104,31 +109,39 @@ export const Navbar: React.FC<NavbarProps> = ({
         </nav>
 
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-          {/* THEME[N|M] Switcher */}
+          {/* THEME[D|L] Switcher */}
           <button
             type="button"
             onClick={onToggleTheme}
-            aria-label={`Theme mode ${themeMode}`}
-            className="dotted-hover hidden h-9 shrink-0 cursor-pointer items-center rounded-lg border border-white/15 bg-white/5 px-2.5 font-mono text-[11px] uppercase text-[#F4F1E8] transition hover:text-[#C0FE04] sm:inline-flex"
+            aria-label={`Theme mode ${isDark ? 'Dark' : 'Light'}`}
+            className={`dotted-hover hidden h-8 shrink-0 cursor-pointer items-center rounded-lg border px-2.5 font-mono-2 text-[10px] uppercase tracking-wider transition sm:inline-flex ${
+              isDark
+                ? 'border-white/15 bg-[#191B1B]/80 text-white hover:border-[#C0FE04] hover:text-[#C0FE04]'
+                : 'border-black/15 bg-[#EFEDE7]/90 text-[#0F1111] hover:border-[#009DFF] hover:text-[#0077BC]'
+            }`}
           >
             <TextScramble
               key={themeMode}
-              text={`THEME[${themeMode === 'night' ? 'N' : 'M'}]`}
+              text={`THEME[${isDark ? 'D' : 'L'}]`}
               triggerOnView={false}
             />
           </button>
 
-          {/* SOUND[-|·] Web Audio Toggle */}
+          {/* SOUND[|] Web Audio / BGM Toggle */}
           <button
             type="button"
             onClick={onToggleSound}
             aria-pressed={soundPlaying}
-            aria-label={soundPlaying ? 'Sound playing, click to pause' : 'Sound paused, click to play'}
-            className="dotted-hover hidden h-9 shrink-0 cursor-pointer items-center rounded-lg border border-white/15 bg-white/5 px-2.5 font-mono text-[11px] uppercase text-[#F4F1E8] transition hover:text-[#C0FE04] md:inline-flex"
+            aria-label={soundPlaying ? 'Sound playing, click or press S to pause' : 'Sound paused, click or press S to play'}
+            className={`dotted-hover hidden h-8 shrink-0 cursor-pointer items-center rounded-lg border px-2.5 font-mono-2 text-[10px] uppercase tracking-wider transition md:inline-flex ${
+              isDark
+                ? 'border-white/15 bg-[#191B1B]/80 text-white hover:border-[#C0FE04] hover:text-[#C0FE04]'
+                : 'border-black/15 bg-[#EFEDE7]/90 text-[#0F1111] hover:border-[#009DFF] hover:text-[#0077BC]'
+            }`}
           >
             <span>
               SOUND[
-              <span className={soundPlaying ? 'text-[#C0FE04]' : 'text-white/50'}>
+              <span className={soundPlaying ? 'text-[#C0FE04]' : isDark ? 'text-white/45' : 'text-black/45'}>
                 {soundPlaying ? SOUND_FRAMES[spinIdx] : '·'}
               </span>
               ]
@@ -139,9 +152,13 @@ export const Navbar: React.FC<NavbarProps> = ({
             type="button"
             onClick={onOpenSearch}
             aria-label={content.nav.searchPlaceholder}
-            className="dotted-hover flex h-9 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg border border-white/15 bg-white/5 px-2.5 font-mono text-[11px] text-[#F4F1E8]/85 transition hover:text-[#C0FE04]"
+            className={`dotted-hover flex h-8 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg border px-2.5 font-mono-2 text-[10px] uppercase tracking-wider transition ${
+              isDark
+                ? 'border-white/15 bg-[#191B1B]/80 text-white/85 hover:border-[#C0FE04] hover:text-[#C0FE04]'
+                : 'border-black/15 bg-[#EFEDE7]/90 text-[#0F1111]/85 hover:border-[#009DFF] hover:text-[#0077BC]'
+            }`}
           >
-            <Search className="h-3.5 w-3.5 shrink-0 text-[#C0FE04]" />
+            <Search className="h-3 w-3 shrink-0 text-[#C0FE04]" />
             <span className="hidden 2xl:inline">{lang === 'en' ? 'SEARCH' : 'TÌM'}</span>
           </button>
 
@@ -149,7 +166,9 @@ export const Navbar: React.FC<NavbarProps> = ({
           <div
             role="group"
             aria-label="Language switcher"
-            className="flex shrink-0 items-center rounded-full border border-[#C0FE04]/40 bg-[#0B241B]/90 p-0.5"
+            className={`flex shrink-0 items-center rounded-full border p-0.5 ${
+              isDark ? 'border-[#C0FE04]/40 bg-[#191B1B]/90' : 'border-black/20 bg-[#EFEDE7]'
+            }`}
           >
             {(['en', 'vi'] as Language[]).map((code) => {
               const active = lang === code;
@@ -159,10 +178,12 @@ export const Navbar: React.FC<NavbarProps> = ({
                   type="button"
                   onClick={() => onToggleLang(code)}
                   aria-pressed={active}
-                  className={`cursor-pointer rounded-full px-2 py-1 font-mono text-[11px] font-semibold uppercase transition ${
+                  className={`cursor-pointer rounded-full px-2 py-0.5 font-mono-2 text-[10px] font-semibold uppercase transition ${
                     active
-                      ? 'bg-[#C0FE04] text-[#071A14] shadow-sm'
-                      : 'text-[#F4F1E8]/75 hover:text-[#F4F1E8]'
+                      ? 'bg-[#C0FE04] text-[#0F1111] shadow-sm'
+                      : isDark
+                        ? 'text-white/70 hover:text-white'
+                        : 'text-[#0F1111]/70 hover:text-[#0F1111]'
                   }`}
                 >
                   {code}
@@ -174,7 +195,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             type="button"
             onClick={onOpenPlanner}
-            className="hidden shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full bg-gradient-to-r from-[#D4A853] to-[#E6BE6B] px-3.5 py-2 text-xs font-semibold text-[#071A14] shadow-md shadow-[#D4A853]/20 transition hover:brightness-105 sm:inline-flex"
+            className="hidden shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full bg-[#C0FE04] px-3.5 py-1.5 font-mono-2 text-[10px] font-bold uppercase tracking-wider text-[#0F1111] shadow-md shadow-[#C0FE04]/15 transition hover:brightness-105 sm:inline-flex"
           >
             <Compass className="h-3.5 w-3.5 shrink-0" />
             <span>{content.nav.planTripCta}</span>
@@ -182,52 +203,66 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           <button
             type="button"
-            onClick={() => setMobileOpen((v) => !v)}
-            aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-label="Toggle Menu"
             aria-expanded={mobileOpen}
-            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-white/5 text-[#F4F1E8] lg:hidden"
+            className={`flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border lg:hidden ${
+              isDark ? 'border-white/15 bg-white/5 text-white' : 'border-black/15 bg-black/5 text-[#0F1111]'
+            }`}
           >
-            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
         </div>
       </div>
 
-      {/* Scroll Reading Progress Bar */}
-      <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-white/5">
+      {/* Scroll telemetry bar */}
+      <div className={`h-[2px] w-full ${isDark ? 'bg-white/5' : 'bg-black/5'}`}>
         <div
-          className="h-full bg-gradient-to-r from-[#C0FE04] via-[#D4A853] to-[#38bdf8] transition-[width] duration-150"
+          className="h-full bg-gradient-to-r from-[#009DFF] via-[#64C3FF] to-[#C0FE04] transition-all duration-150"
           style={{ width: `${progress}%` }}
         />
       </div>
 
-      {/* Mobile Nav Sheet */}
+      {/* Mobile Navigation Drawer */}
       {mobileOpen && (
-        <div className="border-t border-white/10 bg-[#05140F]/98 px-4 py-5 backdrop-blur-xl lg:hidden">
+        <div
+          className={`border-b px-4 py-4 backdrop-blur-xl lg:hidden ${
+            isDark
+              ? 'border-white/10 bg-[#0F1111]/95 text-white'
+              : 'border-black/10 bg-[#FBFAF4]/95 text-[#0F1111]'
+          }`}
+        >
           <div className="flex flex-col gap-1.5">
             {content.nav.links.map((link) => (
               <button
                 key={link.id}
                 type="button"
                 onClick={() => jumpTo(link.id)}
-                className="flex min-h-[44px] cursor-pointer items-center justify-between rounded-xl px-4 py-2.5 text-left font-mono text-sm uppercase text-[#F4F1E8] transition hover:bg-white/10 hover:text-[#C0FE04]"
+                className={`rounded-xl px-4 py-2.5 text-left font-mono-2 text-xs uppercase tracking-wider transition ${
+                  isDark ? 'text-white/90 hover:bg-white/5 hover:text-[#C0FE04]' : 'text-[#0F1111]/90 hover:bg-black/5 hover:text-[#0077BC]'
+                }`}
               >
-                <span>{link.label}</span>
+                {link.label}
               </button>
             ))}
             <div className="mt-2 grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={onToggleTheme}
-                className="min-h-[42px] cursor-pointer rounded-xl border border-white/15 bg-white/5 font-mono text-xs text-[#F4F1E8]"
+                className={`rounded-xl border px-3 py-2 font-mono-2 text-[11px] uppercase ${
+                  isDark ? 'border-white/15 bg-white/5' : 'border-black/15 bg-black/5'
+                }`}
               >
-                THEME[{themeMode === 'night' ? 'N' : 'M'}]
+                THEME[{isDark ? 'D' : 'L'}]
               </button>
               <button
                 type="button"
                 onClick={onToggleSound}
-                className="min-h-[42px] cursor-pointer rounded-xl border border-white/15 bg-white/5 font-mono text-xs text-[#C0FE04]"
+                className={`rounded-xl border px-3 py-2 font-mono-2 text-[11px] uppercase ${
+                  isDark ? 'border-white/15 bg-white/5' : 'border-black/15 bg-black/5'
+                }`}
               >
-                SOUND[{soundPlaying ? 'ON' : 'OFF'}]
+                SOUND[{soundPlaying ? SOUND_FRAMES[spinIdx] : '·'}]
               </button>
             </div>
             <button
@@ -236,7 +271,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 setMobileOpen(false);
                 onOpenPlanner();
               }}
-              className="mt-2 flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#D4A853] px-4 py-3 text-sm font-semibold text-[#071A14]"
+              className="mt-2 flex items-center justify-center gap-2 rounded-xl bg-[#C0FE04] px-4 py-3 font-mono-2 text-xs font-bold uppercase text-[#0F1111]"
             >
               <Compass className="h-4 w-4" />
               <span>{content.nav.planTripCta}</span>

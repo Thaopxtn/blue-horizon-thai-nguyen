@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Check, Clock, Copy, Mail, MapPin, Phone, Send, ShieldCheck } from 'lucide-react';
 import type { SiteContent } from '../data';
 import { TextScramble } from './TextScramble';
+import { FooterCntStage } from './FooterCntStage';
 
 interface AboutContactSectionProps {
   content: SiteContent;
@@ -56,33 +57,44 @@ export const AboutContactSection: React.FC<AboutContactSectionProps> = ({ conten
   };
 
   return (
-    <section id="about" className="relative bg-[#092019] py-20 text-[#F7F4EB] sm:py-28">
+    <section id="about" className="relative bg-[#0F1111] py-20 text-white sm:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Monumental Scramble CTA inspired by lethao-virid.vercel.app */}
-        <div className="mb-16 rounded-3xl border border-[#C0FE04]/25 bg-gradient-to-br from-[#041436] via-[#062436] to-[#071A14] p-8 text-center shadow-2xl sm:p-14">
-          <div className="font-mono text-xs uppercase tracking-[0.24em] text-[#C0FE04]">
-            <TextScramble
-              text={
-                content.lang === 'en'
-                  ? 'EXPLORE A BRIGHTER TOMORROW · THÁI NGUYÊN'
-                  : 'VẠN SỰ NHƯ Ý · KHÁM PHÁ THÁI NGUYÊN'
-              }
-            />
+        {/* Monumental 3D Glass ("Vạn sự như ý" cnt.gltf) + 3-Row Contact Banner cloned from lethao */}
+        <div className="relative mb-16 overflow-hidden rounded-3xl border border-white/12 bg-[#0b0e10] px-6 py-16 text-center shadow-2xl sm:px-14 sm:py-24">
+          <div className="pointer-events-none absolute inset-0 z-0 opacity-85">
+            <FooterCntStage isDark />
           </div>
-          <h2 className="mt-4 font-display text-4xl font-semibold leading-[1.06] tracking-tight text-white sm:text-6xl">
-            <span className="block">
+          <div className="relative z-10">
+            <div className="font-mono-2 text-[11px] uppercase tracking-[0.26em] text-[#C0FE04]">
               <TextScramble
-                text={content.lang === 'en' ? "LET'S CRAFT SOMETHING" : 'HÃY CÙNG TẠO NÊN'}
-                triggerOnHover
+                text={
+                  content.lang === 'en'
+                    ? 'EXPLORE A BRIGHTER TOMORROW · THÁI NGUYÊN'
+                    : 'VẠN SỰ NHƯ Ý · KHÁM PHÁ THÁI NGUYÊN'
+                }
               />
-            </span>
-            <span className="block italic text-[#C0FE04]">
-              <TextScramble
-                text={content.lang === 'en' ? 'EXTRAORDINARY TOGETHER' : 'HÀNH TRÌNH THẬT TUYỆT VỜI'}
-                triggerOnHover
-              />
-            </span>
-          </h2>
+            </div>
+            <h2 className="mt-6 font-wdth-120 text-[12vw] font-medium uppercase leading-[0.88] tracking-tight text-white sm:text-[8.5vw] lg:text-[6.2vw]">
+              <span className="block">
+                <TextScramble
+                  text={content.lang === 'en' ? "LET'S" : 'CÙNG'}
+                  triggerOnHover
+                />
+              </span>
+              <span className="block text-[#64C3FF]">
+                <TextScramble
+                  text={content.lang === 'en' ? 'EXPLORE' : 'KIẾN TẠO'}
+                  triggerOnHover
+                />
+              </span>
+              <span className="block text-[#C0FE04]">
+                <TextScramble
+                  text={content.lang === 'en' ? 'THAI NGUYEN' : 'THÁI NGUYÊN'}
+                  triggerOnHover
+                />
+              </span>
+            </h2>
+          </div>
         </div>
 
         {/* About Blue Horizon Travel Manifesto */}
