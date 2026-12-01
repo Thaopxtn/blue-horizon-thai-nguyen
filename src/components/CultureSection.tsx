@@ -18,88 +18,92 @@ export const CultureSection: React.FC<CultureSectionProps> = ({ content, onOpenL
   return (
     <section
       id="culture"
-      className="relative border-t border-line bg-b-alt py-20 text-l1 transition-colors duration-200 sm:py-28"
+      className="relative border-t border-line bg-b-alt py-24 text-l1 transition-colors duration-200 sm:py-36"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="max-w-3xl">
-          <span className="font-mono-2 text-[11px] uppercase tracking-[0.22em] text-lime-adaptive">
-            {cultureSection.eyebrow}
-          </span>
-          <h2 className="mt-3 font-wdth-120 text-3xl font-medium leading-tight text-l1 sm:text-5xl">
-            {cultureSection.title}
-          </h2>
-          <p className="mt-3 text-base leading-relaxed text-l2">{cultureSection.subtitle}</p>
+        <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
+          <div className="lg:col-span-7">
+            <span className="font-mono-2 text-[11px] uppercase tracking-[0.22em] text-lime-adaptive">
+              {cultureSection.eyebrow}
+            </span>
+            <h2 className="mt-3 font-wdth-120 text-4xl font-medium leading-[1.02] text-l1 sm:text-6xl">
+              {cultureSection.title}
+            </h2>
+          </div>
+          <p className="text-base leading-relaxed text-l2 lg:col-span-5">{cultureSection.subtitle}</p>
         </div>
 
-        {/* 4 Heritage Pillars Editorial Bento */}
-        <div className="mt-12 grid gap-6 md:grid-cols-2">
+        {/* 4 Heritage Pillars — De-boxed Editorial Lookbook Grid */}
+        <div className="mt-16 grid gap-x-8 gap-y-12 md:grid-cols-2">
           {cultureSection.pillars.map((pillar) => (
             <article
               key={pillar.id}
-              className="dotted-hover group overflow-hidden rounded-3xl border border-line bg-card transition-all duration-200 hover:-translate-y-1 hover:border-[#C0FE04]/70"
+              className="group flex flex-col justify-between border-b border-line pb-8"
             >
-              <button
-                type="button"
-                onClick={() => onOpenLightbox([pillar.image], 0)}
-                className="relative block h-64 w-full cursor-pointer overflow-hidden text-left"
-              >
-                <img
-                  src={pillar.image.src}
-                  alt={pillar.image.caption}
-                  loading="lazy"
-                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0F1111]/85 via-transparent to-transparent" />
-                {pillar.badge && (
-                  <span className="absolute left-4 top-4 rounded-full bg-[#C0FE04] px-3 py-1 font-mono-2 text-[10px] font-bold uppercase tracking-wider text-[#0F1111]">
-                    {pillar.badge}
+              <div>
+                <button
+                  type="button"
+                  onClick={() => onOpenLightbox([pillar.image], 0)}
+                  className="dotted-hover relative block h-72 w-full cursor-pointer overflow-hidden rounded-xl text-left"
+                >
+                  <img
+                    src={pillar.image.src}
+                    alt={pillar.image.caption}
+                    loading="lazy"
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#0F1111]/85 via-transparent to-transparent" />
+                  {pillar.badge && (
+                    <span className="absolute left-4 top-4 rounded-full bg-[#C0FE04] px-3 py-1 font-mono-2 text-[10px] font-bold uppercase tracking-wider text-[#0F1111]">
+                      {pillar.badge}
+                    </span>
+                  )}
+                  <span className="absolute bottom-3 left-4 right-4 text-xs text-white/90">
+                    {pillar.image.caption}
                   </span>
-                )}
-                <span className="absolute bottom-3 left-4 right-4 text-xs text-white/90">
-                  {pillar.image.caption}
-                </span>
-              </button>
-              <div className="p-6">
-                <div className="font-mono-2 text-[10px] font-semibold uppercase tracking-wider text-cyan">
-                  {pillar.subtitle}
+                </button>
+                <div className="pt-5">
+                  <div className="font-mono-2 text-[10px] font-semibold uppercase tracking-wider text-cyan">
+                    {pillar.subtitle}
+                  </div>
+                  <h3 className="mt-1.5 font-wdth-120 text-3xl font-medium text-l1">
+                    {pillar.title}
+                  </h3>
+                  <p className="mt-2.5 text-sm leading-relaxed text-l2">{pillar.body}</p>
                 </div>
-                <h3 className="mt-1.5 font-wdth-120 text-2xl font-medium text-l1">
-                  {pillar.title}
-                </h3>
-                <p className="mt-2.5 text-sm leading-relaxed text-l2">{pillar.body}</p>
               </div>
             </article>
           ))}
         </div>
 
-        {/* Ethnic Ancestral Dishes Strip */}
-        <div className="mt-12 rounded-3xl border border-line bg-card p-6 sm:p-8">
+        {/* Ethnic Ancestral Dishes — Clean 4-Column Hairline Divider Grid */}
+        <div className="mt-20">
           <div className="flex items-center gap-2.5 text-l1">
             <Utensils className="h-5 w-5 text-lime-adaptive" />
-            <h3 className="font-wdth-120 text-2xl font-medium">{cultureSection.ethnicDishesTitle}</h3>
+            <h3 className="font-wdth-120 text-2xl font-medium sm:text-3xl">{cultureSection.ethnicDishesTitle}</h3>
           </div>
-          <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-6 grid divide-y border-y border-line sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-4">
             {cultureSection.ethnicDishes.map((dish) => (
-              <div key={dish.name} className="rounded-2xl border border-line bg-surface-2 p-4">
-                <h4 className="font-wdth-120 text-lg font-medium text-l1">{dish.name}</h4>
-                <p className="mt-1.5 text-xs leading-relaxed text-l2">{dish.desc}</p>
+              <div key={dish.name} className="border-line py-6 sm:px-5 sm:first:pl-0 sm:last:pr-0">
+                <h4 className="font-wdth-120 text-xl font-medium text-l1">{dish.name}</h4>
+                <p className="mt-2 text-xs leading-relaxed text-l2">{dish.desc}</p>
               </div>
             ))}
           </div>
         </div>
 
         {/* 7-Festival Interactive Calendar */}
-        <div className="mt-16">
+        <div className="mt-24">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <div className="flex items-center gap-2 font-mono-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-lime-adaptive">
                 <Calendar className="h-4 w-4" />
                 <span>{content.lang === 'en' ? 'Festival Calendar' : 'Lịch Lễ hội'}</span>
               </div>
-              <h3 className="mt-2 font-wdth-120 text-3xl font-medium text-l1 sm:text-4xl">
+              <h3 className="mt-2 font-wdth-120 text-3xl font-medium text-l1 sm:text-5xl">
                 {cultureSection.festivalsTitle}
               </h3>
-              <p className="mt-1.5 max-w-2xl text-sm text-l2">{cultureSection.festivalsSubtitle}</p>
+              <p className="mt-2 max-w-2xl text-sm text-l2">{cultureSection.festivalsSubtitle}</p>
             </div>
 
             <div className="flex items-center gap-1.5 rounded-full border border-line bg-card p-1">
@@ -126,21 +130,21 @@ export const CultureSection: React.FC<CultureSectionProps> = ({ content, onOpenL
             </div>
           </div>
 
-          <div className="mt-8 grid gap-6 lg:grid-cols-3">
+          <div className="mt-10 grid gap-x-7 gap-y-12 lg:grid-cols-3">
             {filteredFestivals.map((fest) => (
               <article
                 key={fest.id}
-                className={`dotted-hover group flex flex-col justify-between overflow-hidden rounded-3xl border transition-all duration-200 hover:-translate-y-1 ${
+                className={`group flex flex-col justify-between transition-all duration-200 ${
                   fest.featured
-                    ? 'border-[#C0FE04]/60 bg-card shadow-xl lg:col-span-3 lg:grid lg:grid-cols-12'
-                    : 'border-line bg-card'
+                    ? 'overflow-hidden rounded-2xl border border-[#C0FE04]/60 bg-card lg:col-span-3 lg:grid lg:grid-cols-12'
+                    : 'border-b border-line pb-6'
                 }`}
               >
                 <button
                   type="button"
                   onClick={() => onOpenLightbox([fest.image], 0)}
-                  className={`relative block cursor-pointer overflow-hidden text-left ${
-                    fest.featured ? 'h-64 w-full lg:col-span-6 lg:h-full' : 'h-52 w-full'
+                  className={`dotted-hover relative block cursor-pointer overflow-hidden text-left ${
+                    fest.featured ? 'h-64 w-full lg:col-span-6 lg:h-full' : 'h-56 w-full rounded-xl'
                   }`}
                 >
                   <img
@@ -162,7 +166,7 @@ export const CultureSection: React.FC<CultureSectionProps> = ({ content, onOpenL
                   </span>
                 </button>
 
-                <div className={`flex flex-col justify-between p-6 ${fest.featured ? 'lg:col-span-6 lg:p-8' : ''}`}>
+                <div className={`flex flex-col justify-between ${fest.featured ? 'p-6 lg:col-span-6 lg:p-10' : 'pt-5'}`}>
                   <div>
                     {fest.heritageStatus && (
                       <span className="inline-flex items-center gap-1 rounded-full bg-[#009DFF]/15 px-2.5 py-0.5 font-mono-2 text-[10px] font-semibold uppercase tracking-wider text-cyan">
@@ -170,7 +174,7 @@ export const CultureSection: React.FC<CultureSectionProps> = ({ content, onOpenL
                         {fest.heritageStatus}
                       </span>
                     )}
-                    <h4 className={`mt-2 font-wdth-120 text-2xl font-medium text-l1 ${fest.featured ? 'sm:text-3xl' : ''}`}>
+                    <h4 className={`mt-2 font-wdth-120 text-2xl font-medium text-l1 ${fest.featured ? 'sm:text-4xl' : ''}`}>
                       {fest.name}
                     </h4>
                     <div className="mt-1.5 flex items-center gap-1.5 text-xs text-cyan">
@@ -184,7 +188,7 @@ export const CultureSection: React.FC<CultureSectionProps> = ({ content, onOpenL
                     {fest.activities.map((act) => (
                       <span
                         key={act}
-                        className="rounded-full border border-line bg-surface-2 px-3 py-1 text-xs text-l1"
+                        className="rounded-full border border-line px-3 py-1 text-xs text-l1"
                       >
                         {act}
                       </span>

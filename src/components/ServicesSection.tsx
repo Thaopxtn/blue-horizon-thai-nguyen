@@ -38,21 +38,23 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ content, onOpe
   return (
     <section
       id="services"
-      className="relative border-t border-line bg-b1 py-20 text-l1 transition-colors duration-200 sm:py-28"
+      className="relative border-t border-line bg-b1 py-24 text-l1 transition-colors duration-200 sm:py-36"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="max-w-3xl">
-          <span className="font-mono-2 text-[11px] uppercase tracking-[0.22em] text-lime-adaptive">
-            {servicesSection.eyebrow}
-          </span>
-          <h2 className="mt-3 font-wdth-120 text-3xl font-medium leading-tight text-l1 sm:text-5xl">
-            {servicesSection.title}
-          </h2>
-          <p className="mt-3 text-base leading-relaxed text-l2">{servicesSection.subtitle}</p>
+        <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
+          <div className="lg:col-span-7">
+            <span className="font-mono-2 text-[11px] uppercase tracking-[0.22em] text-lime-adaptive">
+              {servicesSection.eyebrow}
+            </span>
+            <h2 className="mt-3 font-wdth-120 text-4xl font-medium leading-[1.02] text-l1 sm:text-6xl">
+              {servicesSection.title}
+            </h2>
+          </div>
+          <p className="text-base leading-relaxed text-l2 lg:col-span-5">{servicesSection.subtitle}</p>
         </div>
 
         {/* Service Navigation Tabs */}
-        <div className="mt-9 flex flex-wrap gap-2">
+        <div className="mt-12 flex flex-wrap gap-2 border-y border-line py-4">
           {servicesSection.tabs.map((tab) => {
             const Icon = tabIcons[tab.id];
             const active = activeTab === tab.id;

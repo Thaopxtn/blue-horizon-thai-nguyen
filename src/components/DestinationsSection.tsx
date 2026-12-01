@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import type { DestinationItem, MediaAsset, SiteContent } from '../data';
 import { WorkMeshCanvas, type WorkLayerEntry } from './WorkMeshCanvas';
+import { ThaiNguyenTerrain3D } from './ThaiNguyenTerrain3D';
 
 interface DestinationsSectionProps {
   content: SiteContent;
@@ -29,13 +30,20 @@ export const DestinationsSection: React.FC<DestinationsSectionProps> = ({
   const { destinationsSection, ui } = content;
   const [regionFilter, setRegionFilter] = useState<string>('all');
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
+  const [mapViewMode, setMapViewMode] = useState<'terrain3d' | 'leaflet'>('terrain3d');
   const [mapStyle, setMapStyle] = useState<'topo' | 'satellite' | 'street'>('topo');
-  const [focusedPinId, setFocusedPinId] = useState<string>(destinationsSection.items[2].id); // Nui Coc or Tan Cuong spotlight
+  const [focusedPinId, setFocusedPinId] = useState<string>(destinationsSection.items[2].id);
 
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
   const tileLayerRef = useRef<L.TileLayer | null>(null);
   const markersLayerRef = useRef<L.LayerGroup | null>(null);
+
+  useEffect(() => {
+    if (mapViewMode === 'leaflet' && mapInstanceRef.current) {
+      window.setTimeout(() => mapInstanceRef.current?.invalidateSize(), 60);
+    }
+  }, [mapViewMode]);
 
   const gridRef = useRef<HTMLDivElement | null>(null);
   const workLayersRef = useRef<Map<string, WorkLayerEntry>>(new Map());
@@ -143,6 +151,7 @@ export const DestinationsSection: React.FC<DestinationsSectionProps> = ({
   const handleFocusPin = (dest: DestinationItem) => {
     setFocusedPinId(dest.id);
     mapInstanceRef.current?.flyTo(dest.coordinates, 11, { duration: 0.7 });
+    document.getElementById('destinations-stage')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   };
 
   useEffect(() => {
@@ -159,20 +168,22 @@ export const DestinationsSection: React.FC<DestinationsSectionProps> = ({
     destinationsSection.items[0];
 
   return (
-    <section id="destinations" className="topo-surface relative py-20 text-l1 transition-colors duration-200 sm:py-28">
+    <section id="destinations" className="topo-surface relative py-24 text-l1 transition-colors duration-200 sm:py-36">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="max-w-3xl">
-          <span className="font-mono-2 text-[11px] uppercase tracking-[0.22em] text-lime-adaptive">
-            {destinationsSection.eyebrow}
-          </span>
-          <h2 className="mt-3 font-wdth-120 text-3xl font-medium leading-tight text-l1 sm:text-5xl">
-            {destinationsSection.title}
-          </h2>
-          <p className="mt-3 text-base leading-relaxed text-l2">{destinationsSection.subtitle}</p>
+        <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
+          <div className="lg:col-span-7">
+            <span className="font-mono-2 text-[11px] uppercase tracking-[0.22em] text-lime-adaptive">
+              {destinationsSection.eyebrow}
+            </span>
+            <h2 className="mt-3 font-wdth-120 text-4xl font-medium leading-[1.02] text-l1 sm:text-6xl">
+              {destinationsSection.title}
+            </h2>
+          </div>
+          <p className="text-base leading-relaxed text-l2 lg:col-span-5">{destinationsSection.subtitle}</p>
         </div>
 
-        {/* Region & Category Filter Bar */}
-        <div className="mt-8 flex flex-col gap-3 rounded-2xl border border-line bg-card/85 p-4 backdrop-blur-md">
+        {/* Hairline Editorial Filter Strip (De-boxed Godly style) */}
+        <div className="mt-10 flex flex-col gap-4 border-y border-line py-5">
           <div className="flex flex-wrap gap-2">
             {destinationsSection.regionFilters.map((rf) => {
               const active = regionFilter === rf.id;
@@ -181,10 +192,10 @@ export const DestinationsSection: React.FC<DestinationsSectionProps> = ({
                   key={rf.id}
                   type="button"
                   onClick={() => setRegionFilter(rf.id)}
-                  className={`cursor-pointer rounded-full px-4 py-2 font-mono-2 text-[11px] uppercase transition ${
+                  className={`dotted-link cursor-pointer rounded-full px-4 py-1.5 font-mono-2 text-[11px] uppercase transition ${
                     active
                       ? 'bg-[#C0FE04] font-bold text-[#0F1111]'
-                      : 'border border-line bg-surface-2 text-l2 hover:text-l1'
+                      : 'text-l2 hover:text-l1'
                   }`}
                 >
                   {rf.label}
@@ -192,7 +203,7 @@ export const DestinationsSection: React.FC<DestinationsSectionProps> = ({
               );
             })}
           </div>
-          <div className="flex flex-wrap items-center gap-2 border-t border-line pt-3">
+          <div className="flex flex-wrap items-center gap-2 border-t border-line pt-3.5">
             {destinationsSection.categoryFilters.map((cf) => {
               const active = categoryFilter === cf.id;
               return (
@@ -200,10 +211,10 @@ export const DestinationsSection: React.FC<DestinationsSectionProps> = ({
                   key={cf.id}
                   type="button"
                   onClick={() => setCategoryFilter(cf.id)}
-                  className={`cursor-pointer rounded-lg px-3 py-1.5 font-mono-2 text-[10px] uppercase tracking-wider transition ${
+                  className={`cursor-pointer rounded-full px-3 py-1 font-mono-2 text-[10px] uppercase tracking-wider transition ${
                     active
                       ? 'border border-[#C0FE04] bg-[#C0FE04]/15 font-semibold text-lime-adaptive'
-                      : 'border border-line bg-surface-2 text-l2 hover:text-l1'
+                      : 'border border-line text-l2 hover:text-l1'
                   }`}
                 >
                   {cf.label}
@@ -213,18 +224,35 @@ export const DestinationsSection: React.FC<DestinationsSectionProps> = ({
           </div>
         </div>
 
-        {/* Interactive Split Map & Spotlight Card */}
-        <div className="mt-8 grid gap-6 lg:grid-cols-12">
-          <div className="relative isolate overflow-hidden rounded-3xl border border-line bg-card shadow-2xl lg:col-span-7">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface-2 px-5 py-3">
+        {/* Interactive 3D Terrain / 2D Leaflet Split + Spotlight */}
+        <div id="destinations-stage" className="mt-10 grid gap-8 lg:grid-cols-12">
+          <div className="relative isolate overflow-hidden rounded-2xl border border-line bg-card/80 lg:col-span-7">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-5 py-3.5">
               <div className="flex items-center gap-2">
                 <Navigation className="h-4 w-4 text-lime-adaptive" />
-                <span className="font-wdth-120 text-sm font-medium text-l1">{destinationsSection.mapTitle}</span>
+                <span className="font-wdth-120 text-sm font-medium text-l1">
+                  {mapViewMode === 'terrain3d'
+                    ? content.lang === 'en'
+                      ? '3D Topographic Relief · Thai Nguyen & Ba Be'
+                      : 'Địa hình Nổi 3D · Thái Nguyên & Ba Bể'
+                    : destinationsSection.mapTitle}
+                </span>
               </div>
-              <div className="flex items-center gap-1 rounded-full border border-line bg-card p-0.5">
+              <div className="flex flex-wrap items-center gap-1 rounded-full border border-line bg-surface-2 p-0.5">
+                <button
+                  type="button"
+                  onClick={() => setMapViewMode('terrain3d')}
+                  className={`cursor-pointer rounded-full px-3 py-1 font-mono-2 text-[10px] font-bold uppercase transition ${
+                    mapViewMode === 'terrain3d'
+                      ? 'bg-[#C0FE04] text-[#0F1111]'
+                      : 'text-l2 hover:text-l1'
+                  }`}
+                >
+                  {content.lang === 'en' ? '3D Terrain' : 'Bản đồ 3D'}
+                </button>
                 {(
                   [
-                    { id: 'topo', label: content.lang === 'en' ? 'Topo' : 'Địa hình' },
+                    { id: 'topo', label: content.lang === 'en' ? '2D Topo' : '2D Địa hình' },
                     { id: 'satellite', label: content.lang === 'en' ? 'Satellite' : 'Vệ tinh' },
                     { id: 'street', label: content.lang === 'en' ? 'Street' : 'Đường phố' },
                   ] as const
@@ -232,9 +260,12 @@ export const DestinationsSection: React.FC<DestinationsSectionProps> = ({
                   <button
                     key={layer.id}
                     type="button"
-                    onClick={() => setMapStyle(layer.id)}
+                    onClick={() => {
+                      setMapStyle(layer.id);
+                      setMapViewMode('leaflet');
+                    }}
                     className={`cursor-pointer rounded-full px-2.5 py-1 font-mono-2 text-[10px] font-semibold uppercase transition ${
-                      mapStyle === layer.id
+                      mapViewMode === 'leaflet' && mapStyle === layer.id
                         ? 'bg-[#C0FE04] text-[#0F1111]'
                         : 'text-l2 hover:text-l1'
                     }`}
@@ -244,19 +275,32 @@ export const DestinationsSection: React.FC<DestinationsSectionProps> = ({
                 ))}
               </div>
             </div>
-            <div ref={mapContainerRef} className="h-[360px] w-full sm:h-[440px]" />
+
+            {mapViewMode === 'terrain3d' && (
+              <ThaiNguyenTerrain3D
+                items={filteredDestinations}
+                focusedId={focusedDest?.id ?? focusedPinId}
+                lang={content.lang}
+                onSelectPin={(dest) => setFocusedPinId(dest.id)}
+              />
+            )}
+
+            <div
+              ref={mapContainerRef}
+              className={`h-[380px] w-full sm:h-[460px] ${mapViewMode === 'leaflet' ? 'block' : 'hidden'}`}
+            />
           </div>
 
           {focusedDest && (
-            <div className="flex flex-col justify-between overflow-hidden rounded-3xl border border-line bg-card shadow-xl lg:col-span-5">
+            <div className="flex flex-col justify-between overflow-hidden rounded-2xl border border-line bg-card/75 lg:col-span-5">
               <div>
-                <div className="relative h-56 overflow-hidden">
+                <div className="relative h-60 overflow-hidden">
                   <img
                     src={focusedDest.heroImage.src}
                     alt={focusedDest.name}
                     className="h-full w-full object-cover"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#0F1111]/85 via-black/20 to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#0F1111]/85 via-black/15 to-transparent" />
                   <span className="absolute left-4 top-4 rounded-full bg-[#C0FE04] px-3 py-1 font-mono-2 text-[11px] font-bold text-[#0F1111]">
                     #{focusedDest.order.toString().padStart(2, '0')}
                   </span>
@@ -275,7 +319,7 @@ export const DestinationsSection: React.FC<DestinationsSectionProps> = ({
                     <MapPin className="h-3.5 w-3.5" />
                     <span>{focusedDest.locationLabel}</span>
                   </div>
-                  <h3 className="mt-2 font-wdth-120 text-2xl font-medium text-l1">
+                  <h3 className="mt-2 font-wdth-120 text-3xl font-medium leading-tight text-l1">
                     {focusedDest.name}
                   </h3>
                   <p className="mt-1 text-xs font-medium text-cyan">{focusedDest.subtitle}</p>
@@ -283,7 +327,7 @@ export const DestinationsSection: React.FC<DestinationsSectionProps> = ({
                 </div>
               </div>
 
-              <div className="border-t border-line bg-surface-2 px-6 py-4">
+              <div className="border-t border-line px-6 py-4">
                 <div className="mb-3 flex flex-wrap gap-3 text-xs text-l2">
                   <span className="inline-flex items-center gap-1.5">
                     <Ticket className="h-3.5 w-3.5 text-lime-adaptive" />
@@ -293,7 +337,7 @@ export const DestinationsSection: React.FC<DestinationsSectionProps> = ({
                 <button
                   type="button"
                   onClick={() => onSelectDestination(focusedDest.id)}
-                  className="dotted-hover w-full cursor-pointer rounded-xl bg-[#C0FE04] px-4 py-3 font-mono-2 text-xs font-bold uppercase tracking-wider text-[#0F1111] transition hover:brightness-105"
+                  className="dotted-hover w-full cursor-pointer rounded-full bg-[#C0FE04] px-5 py-3 font-mono-2 text-xs font-bold uppercase tracking-wider text-[#0F1111] transition hover:brightness-105"
                 >
                   {destinationsSection.viewDetailsLabel}
                 </button>
@@ -302,14 +346,14 @@ export const DestinationsSection: React.FC<DestinationsSectionProps> = ({
           )}
         </div>
 
-        {/* Staggered Asymmetric 12-Column Editorial Portfolio Grid + WebGL Halftone Dot Morph */}
+        {/* De-boxed Asymmetric 12-Column Editorial Lookbook Grid + WebGL Halftone Dot Morph */}
         <WorkMeshCanvas
           sectionRef={gridRef}
           layersRef={workLayersRef}
           layersVersion={workVersion}
           paused={Boolean(activeModalItem)}
         />
-        <div ref={gridRef} className="relative mt-10 grid grid-cols-12 gap-5">
+        <div ref={gridRef} className="relative mt-16 grid grid-cols-12 gap-x-6 gap-y-12">
           {filteredDestinations.map((dest, idx) => {
             const isPinned = dest.id === focusedDest?.id;
             const spanCycle = [
@@ -338,10 +382,8 @@ export const DestinationsSection: React.FC<DestinationsSectionProps> = ({
                   const e = workLayersRef.current.get(dest.id);
                   if (e) e.hovered = false;
                 }}
-                className={`${spanClass} dotted-hover group flex flex-col justify-between overflow-hidden rounded-2xl border transition-all duration-300 ${
-                  isPinned
-                    ? 'border-[#C0FE04] bg-card shadow-lg shadow-[#C0FE04]/10'
-                    : 'border-line bg-card hover:-translate-y-1 hover:border-[#C0FE04]/70'
+                className={`${spanClass} group flex flex-col justify-between border-b pb-6 transition-colors duration-200 ${
+                  isPinned ? 'border-[#C0FE04]' : 'border-line hover:border-[#C0FE04]/75'
                 }`}
               >
                 <div>
@@ -362,7 +404,7 @@ export const DestinationsSection: React.FC<DestinationsSectionProps> = ({
                       }
                     }}
                     onClick={() => handleFocusPin(dest)}
-                    className="relative block h-52 w-full cursor-pointer overflow-hidden text-left sm:h-56"
+                    className="dotted-hover relative block h-60 w-full cursor-pointer overflow-hidden rounded-xl text-left sm:h-64"
                   >
                     <img
                       src={dest.heroImage.src}
@@ -370,23 +412,25 @@ export const DestinationsSection: React.FC<DestinationsSectionProps> = ({
                       loading="lazy"
                       className="h-full w-full object-cover"
                     />
-                    <span className="absolute left-3 top-3 z-20 rounded bg-[#C0FE04] px-2 py-0.5 font-mono-2 text-[10px] font-bold uppercase tracking-wider text-[#0F1111]">
-                      #{dest.order.toString().padStart(2, '0')} · {dest.category.toUpperCase()}
-                    </span>
-                    <span className="absolute bottom-2.5 right-3 z-20 rounded-full bg-black/70 px-2.5 py-0.5 font-mono-2 text-[10px] text-white/90">
-                      {hasSwap
-                        ? content.lang === 'en'
-                          ? `DOT MORPH · ${dest.gallery.length}`
-                          : `ĐỔI ẢNH · ${dest.gallery.length}`
-                        : `${dest.gallery.length} ${content.lang === 'en' ? 'photo' : 'ảnh'}`}
-                    </span>
+                    {hasSwap && (
+                      <span className="absolute bottom-3 right-3 z-20 rounded-full bg-[#0F1111]/75 px-2.5 py-0.5 font-mono-2 text-[9px] uppercase tracking-wider text-white/90 backdrop-blur-sm">
+                        DOT MORPH · {dest.gallery.length}
+                      </span>
+                    )}
                   </button>
 
-                  <div className="relative z-20 p-5">
-                    <div className="font-mono-2 text-[10px] uppercase tracking-wider text-cyan">
-                      {dest.locationLabel}
+                  <div className="relative z-20 pt-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-mono-2 text-[10px] uppercase tracking-wider text-cyan">
+                        #{dest.order.toString().padStart(2, '0')} · {dest.category.toUpperCase()} · {dest.locationLabel}
+                      </span>
+                      {isPinned && (
+                        <span className="rounded-full bg-[#C0FE04] px-2 py-0.5 font-mono-2 text-[9px] font-bold uppercase text-[#0F1111]">
+                          {content.lang === 'en' ? 'PINNED' : 'ĐANG CHỌN'}
+                        </span>
+                      )}
                     </div>
-                    <h3 className="mt-1 font-wdth-120 text-2xl font-medium leading-snug text-l1">
+                    <h3 className="mt-1.5 font-wdth-120 text-2xl font-medium leading-snug text-l1 transition-colors group-hover:text-lime-adaptive">
                       {dest.name}
                     </h3>
                     <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-l2 sm:text-sm">
@@ -395,18 +439,18 @@ export const DestinationsSection: React.FC<DestinationsSectionProps> = ({
                   </div>
                 </div>
 
-                <div className="relative z-20 flex items-center justify-between border-t border-line px-5 py-3">
+                <div className="relative z-20 mt-4 flex items-center justify-between pt-2">
                   <button
                     type="button"
                     onClick={() => handleFocusPin(dest)}
-                    className="cursor-pointer font-mono-2 text-[11px] uppercase tracking-wider text-cyan hover:text-lime-adaptive"
+                    className="dotted-link cursor-pointer font-mono-2 text-[10px] uppercase tracking-wider text-l2 hover:text-lime-adaptive"
                   >
-                    {content.lang === 'en' ? 'Locate on Map' : 'Định vị'}
+                    {content.lang === 'en' ? 'Focus on 3D / Map' : 'Định vị 3D / Bản đồ'}
                   </button>
                   <button
                     type="button"
                     onClick={() => onSelectDestination(dest.id)}
-                    className="cursor-pointer rounded-lg border border-line bg-surface-2 px-3.5 py-1.5 font-mono-2 text-[11px] font-semibold uppercase text-l1 transition hover:bg-[#C0FE04] hover:text-[#0F1111]"
+                    className="dotted-link cursor-pointer font-mono-2 text-[11px] font-semibold uppercase text-l1 transition hover:text-lime-adaptive"
                   >
                     {content.lang === 'en' ? 'Full Guide ↗' : 'Chi tiết ↗'}
                   </button>

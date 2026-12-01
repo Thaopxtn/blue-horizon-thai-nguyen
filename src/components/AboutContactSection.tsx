@@ -59,7 +59,7 @@ export const AboutContactSection: React.FC<AboutContactSectionProps> = ({ conten
   return (
     <section
       id="about"
-      className="relative border-t border-line bg-b-alt py-20 text-l1 transition-colors duration-200 sm:py-28"
+      className="relative border-t border-line bg-b-alt py-24 text-l1 transition-colors duration-200 sm:py-36"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Monumental 3D Glass ("Vạn sự như ý" cnt.gltf) + 3-Row Contact Banner */}
@@ -110,42 +110,42 @@ export const AboutContactSection: React.FC<AboutContactSectionProps> = ({ conten
             </div>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-3 lg:col-span-6 lg:grid-cols-1">
+          <div className="divide-y border-y border-line lg:col-span-6">
             {aboutContact.values.map((val) => (
               <div
                 key={val.title}
-                className="dotted-hover rounded-2xl border border-line bg-card p-5"
+                className="border-line py-6"
               >
-                <h4 className="font-wdth-120 text-xl font-medium text-lime-adaptive">{val.title}</h4>
-                <p className="mt-1.5 text-sm leading-relaxed text-l2">{val.desc}</p>
+                <h4 className="font-wdth-120 text-2xl font-medium text-lime-adaptive">{val.title}</h4>
+                <p className="mt-2 text-sm leading-relaxed text-l2">{val.desc}</p>
               </div>
             ))}
           </div>
         </div>
 
-        {/* Visitor's Rights & Sustainable Charter (6 Pillars) */}
-        <div className="mt-20 rounded-3xl border border-line bg-card p-6 sm:p-10">
+        {/* Visitor's Rights & Sustainable Charter (6-Cell Swiss Hairline Matrix) */}
+        <div className="mt-24 border-t border-line pt-16">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <div className="flex items-center gap-2 font-mono-2 text-[11px] uppercase tracking-[0.2em] text-cyan">
                 <ShieldCheck className="h-4 w-4 text-lime-adaptive" />
                 <span>{content.lang === 'en' ? 'Visitor Charter' : 'Cam kết Bảo vệ Du khách'}</span>
               </div>
-              <h3 className="mt-2 font-wdth-120 text-3xl font-medium text-l1">
+              <h3 className="mt-2 font-wdth-120 text-3xl font-medium text-l1 sm:text-5xl">
                 {aboutContact.rightsTitle}
               </h3>
-              <p className="mt-1.5 max-w-2xl text-sm text-l2">{aboutContact.rightsSubtitle}</p>
+              <p className="mt-2 max-w-2xl text-sm text-l2">{aboutContact.rightsSubtitle}</p>
             </div>
           </div>
 
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-10 grid border-l border-t border-line sm:grid-cols-2 lg:grid-cols-3">
             {aboutContact.rights.map((pillar) => (
               <div
                 key={pillar.number}
-                className="dotted-hover rounded-2xl border border-line bg-surface-2 p-5 transition hover:border-[#C0FE04]/60"
+                className="border-b border-r border-line p-6 sm:p-8"
               >
                 <span className="font-mono-2 text-xs font-bold text-lime-adaptive">{pillar.number}</span>
-                <h4 className="mt-2 font-wdth-120 text-xl font-medium text-l1">{pillar.title}</h4>
+                <h4 className="mt-3 font-wdth-120 text-xl font-medium text-l1">{pillar.title}</h4>
                 <p className="mt-2 text-xs leading-relaxed text-l2 sm:text-sm">
                   {pillar.description}
                 </p>

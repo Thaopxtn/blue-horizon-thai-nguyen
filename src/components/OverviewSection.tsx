@@ -43,7 +43,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({ content, onOpe
   return (
     <section
       id="overview"
-      className="relative border-b border-line bg-b-alt py-20 text-l1 transition-colors duration-200 sm:py-28"
+      className="relative border-b border-line bg-b-alt py-24 text-l1 transition-colors duration-200 sm:py-36"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Editorial Intro Header */}
@@ -52,7 +52,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({ content, onOpe
             <span className="font-mono-2 text-[11px] uppercase tracking-[0.22em] text-lime-adaptive">
               {overview.eyebrow}
             </span>
-            <h2 className="mt-3 font-wdth-120 text-3xl font-medium leading-[1.06] text-l1 sm:text-5xl">
+            <h2 className="mt-3 font-wdth-120 text-4xl font-medium leading-[1.02] text-l1 sm:text-6xl">
               {overview.title}
             </h2>
           </div>
@@ -61,24 +61,24 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({ content, onOpe
           </div>
         </div>
 
-        {/* 4 Provincial Key Metrics Cards */}
-        <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {/* 4 Provincial Key Metrics — Airy Explora Hairline Columns */}
+        <div className="mt-16 grid divide-y divide-white/10 border-y border-line sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-4">
           {overview.keyMetrics.map((m, idx) => (
             <motion.div
               key={m.label}
-              initial={{ opacity: 0, y: 16 }}
+              initial={{ opacity: 0, y: 14 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
               transition={{ duration: 0.45, delay: idx * 0.06 }}
-              className="dotted-hover group rounded-2xl border border-line bg-card p-6 transition-all duration-200 hover:-translate-y-1 hover:border-[#C0FE04]/60"
+              className="border-line px-0 py-7 sm:px-6 sm:first:pl-0 sm:last:pr-0"
             >
-              <div className="flex items-baseline gap-1.5">
-                <span className="font-wdth-120 text-4xl font-medium tabular-nums text-l1">
+              <div className="flex items-baseline gap-2">
+                <span className="font-wdth-120 text-5xl font-medium tabular-nums text-l1">
                   {m.value}
                 </span>
                 <span className="font-mono-2 text-[11px] uppercase text-cyan">{m.unit}</span>
               </div>
-              <h3 className="mt-2 font-mono-2 text-xs font-semibold uppercase tracking-wider text-l1">
+              <h3 className="mt-3 font-mono-2 text-xs font-semibold uppercase tracking-wider text-lime-adaptive">
                 {m.label}
               </h3>
               <p className="mt-2 text-xs leading-relaxed text-l2">{m.detail}</p>
@@ -87,22 +87,23 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({ content, onOpe
         </div>
 
         {/* Geography, Borders, Topography & 92 Administrative Units Explorer */}
-        <div className="mt-14 grid gap-8 lg:grid-cols-12">
-          <div className="flex flex-col justify-between rounded-3xl border border-line bg-card p-7 lg:col-span-7">
+        <div className="mt-20 grid gap-12 lg:grid-cols-12">
+          <div className="flex flex-col justify-between lg:col-span-7">
             <div>
               <div className="flex items-center gap-2.5 text-cyan">
                 <Compass className="h-5 w-5" />
-                <h3 className="font-wdth-120 text-2xl font-medium text-l1">
+                <h3 className="font-wdth-120 text-3xl font-medium text-l1">
                   {overview.geographyTitle}
                 </h3>
               </div>
-              <p className="mt-3 text-sm leading-relaxed text-l2 sm:text-base">
+              <p className="mt-4 text-sm leading-relaxed text-l2 sm:text-base">
                 {overview.geographyDesc}
               </p>
 
-              <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {/* Hairline 4-Direction Compass Strip */}
+              <div className="mt-8 grid grid-cols-2 divide-y border-y border-line sm:grid-cols-4 sm:divide-x sm:divide-y-0">
                 {overview.borders.map((b) => (
-                  <div key={b.direction} className="rounded-xl border border-line bg-surface-2 p-3.5">
+                  <div key={b.direction} className="border-line py-4 sm:px-4 sm:first:pl-0 sm:last:pr-0">
                     <span className="block font-mono-2 text-[10px] uppercase tracking-wider text-cyan">
                       {b.direction}
                     </span>
@@ -113,26 +114,26 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({ content, onOpe
                 ))}
               </div>
 
-              <div className="mt-6 grid gap-4 sm:grid-cols-2">
+              <div className="mt-8 grid gap-8 sm:grid-cols-2">
                 {overview.topographyItems.map((item) => (
-                  <div key={item.title} className="rounded-2xl border border-line bg-surface-2 p-4">
+                  <div key={item.title} className="border-t border-line pt-4">
                     <div className="flex items-center gap-2 text-l1">
                       <Mountain className="h-4 w-4 text-lime-adaptive" />
                       <h4 className="text-sm font-semibold">{item.title}</h4>
                     </div>
-                    <p className="mt-1.5 text-xs leading-relaxed text-l2">{item.text}</p>
+                    <p className="mt-2 text-xs leading-relaxed text-l2">{item.text}</p>
                   </div>
                 ))}
               </div>
             </div>
 
             {/* Expandable 92 Administrative Units Trigger */}
-            <div className="mt-6 border-t border-line pt-5">
+            <div className="mt-10 border-t border-line pt-6">
               <button
                 type="button"
                 onClick={() => setAdminOpen((v) => !v)}
                 aria-expanded={adminOpen}
-                className="dotted-hover flex w-full cursor-pointer items-center justify-between rounded-2xl border border-line bg-surface-2 px-5 py-3.5 text-left text-l1 transition hover:border-[#C0FE04]"
+                className="dotted-hover flex w-full cursor-pointer items-center justify-between rounded-xl border border-line bg-card/65 px-5 py-4 text-left text-l1 transition hover:border-[#C0FE04]"
               >
                 <div className="flex items-center gap-3">
                   <MapIcon className="h-5 w-5 text-lime-adaptive" />
@@ -149,7 +150,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({ content, onOpe
               </button>
 
               {adminOpen && (
-                <div className="mt-4 rounded-2xl border border-line bg-surface-2 p-4">
+                <div className="mt-4 rounded-xl border border-line bg-card p-5">
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div className="relative flex-1">
                       <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-l3" />
@@ -158,7 +159,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({ content, onOpe
                         value={adminSearch}
                         onChange={(e) => setAdminSearch(e.target.value)}
                         placeholder={overview.adminUnitsSearchPlaceholder}
-                        className="w-full rounded-xl border border-line bg-card py-2 pl-9 pr-3 text-sm text-l1 placeholder:text-l3"
+                        className="w-full rounded-lg border border-line bg-surface-2 py-2 pl-9 pr-3 text-sm text-l1 placeholder:text-l3"
                       />
                     </div>
                     <div className="flex items-center gap-1.5">
@@ -173,10 +174,10 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({ content, onOpe
                           key={tab.id}
                           type="button"
                           onClick={() => setAdminFilter(tab.id)}
-                          className={`cursor-pointer rounded-lg px-2.5 py-1.5 font-mono-2 text-[10px] uppercase transition ${
+                          className={`cursor-pointer rounded-full px-3 py-1 font-mono-2 text-[10px] uppercase transition ${
                             adminFilter === tab.id
                               ? 'bg-[#C0FE04] font-bold text-[#0F1111]'
-                              : 'border border-line bg-card text-l2 hover:text-l1'
+                              : 'border border-line text-l2 hover:text-l1'
                           }`}
                         >
                           {tab.label}
@@ -184,12 +185,12 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({ content, onOpe
                       ))}
                     </div>
                   </div>
-                  <div className="mt-3 max-h-56 overflow-y-auto pr-1">
-                    <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
+                  <div className="mt-4 max-h-56 overflow-y-auto pr-1">
+                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                       {filteredUnits.map((unit) => (
                         <div
                           key={unit.en}
-                          className="flex items-center justify-between rounded-lg border border-line bg-card px-2.5 py-1.5 text-xs"
+                          className="flex items-center justify-between border-b border-line py-1.5 text-xs"
                         >
                           <span className="truncate font-medium text-l1">
                             {content.lang === 'en' ? unit.en : unit.vi}
@@ -212,9 +213,9 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({ content, onOpe
             </div>
           </div>
 
-          {/* Right Column: Official Merged Map + Economy + Ethnic Mosaic */}
-          <div className="flex flex-col gap-6 lg:col-span-5">
-            <div className="overflow-hidden rounded-3xl border border-line bg-card shadow-sm">
+          {/* Right Column: Merged Atlas + Economy Progress + Ethnic Mosaic */}
+          <div className="flex flex-col gap-10 lg:col-span-5">
+            <div className="overflow-hidden rounded-xl border border-line">
               <button
                 type="button"
                 onClick={() =>
@@ -246,7 +247,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({ content, onOpe
                   src="media/image7.webp"
                   alt={content.lang === 'en' ? 'Administrative map of Thai Nguyen' : 'Bản đồ hành chính Thái Nguyên'}
                   loading="lazy"
-                  className="h-56 w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  className="h-60 w-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#0F1111]/90 via-transparent to-transparent" />
                 <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between text-white">
@@ -262,34 +263,34 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({ content, onOpe
               </button>
             </div>
 
-            {/* 2026 Economic Trajectory */}
-            <div className="rounded-3xl border border-line bg-card p-6">
+            {/* 2026 Economic Trajectory — Airy Borderless Bars */}
+            <div className="border-t border-line pt-6">
               <div className="flex items-center gap-2 text-cyan">
                 <BarChart3 className="h-5 w-5" />
                 <h3 className="font-wdth-120 text-xl font-medium text-l1">{overview.economyTitle}</h3>
               </div>
               <p className="mt-1.5 text-xs leading-relaxed text-l2">{overview.economyDesc}</p>
-              <div className="mt-4 space-y-3">
+              <div className="mt-5 space-y-4">
                 {overview.economySectors.map((sec) => (
                   <div key={sec.label}>
                     <div className="flex items-center justify-between text-xs font-semibold">
                       <span className="text-l1">{sec.label}</span>
                       <span className="font-mono tabular-nums text-lime-adaptive">{sec.percentage}%</span>
                     </div>
-                    <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-surface-2">
+                    <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-surface-2">
                       <div
                         className="h-full rounded-full bg-gradient-to-r from-[#009DFF] to-[#C0FE04]"
                         style={{ width: `${sec.percentage}%` }}
                       />
                     </div>
-                    <p className="mt-0.5 text-[11px] text-l2">{sec.detail}</p>
+                    <p className="mt-1 text-[11px] text-l2">{sec.detail}</p>
                   </div>
                 ))}
               </div>
             </div>
 
-            {/* Ethnic Diversity Tag Box */}
-            <div className="rounded-3xl border border-line bg-card p-6">
+            {/* Ethnic Diversity Minimal Tags */}
+            <div className="border-t border-line pt-6">
               <div className="flex items-center gap-2 text-lime-adaptive">
                 <Users className="h-5 w-5" />
                 <h3 className="font-wdth-120 text-xl font-medium text-l1">{overview.populationTitle}</h3>
@@ -299,7 +300,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({ content, onOpe
                 {overview.ethnicGroups.map((eg) => (
                   <span
                     key={eg}
-                    className="rounded-full border border-line bg-surface-2 px-3 py-1 font-mono text-[11px] font-medium text-l1"
+                    className="rounded-full border border-line px-3 py-1 font-mono text-[11px] font-medium text-l1"
                   >
                     {eg}
                   </span>
@@ -309,22 +310,22 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({ content, onOpe
           </div>
         </div>
 
-        {/* Interactive Seven-Era History Timeline */}
-        <div className="mt-20 rounded-3xl border border-line bg-card p-6 sm:p-10">
+        {/* Interactive Seven-Era History Chronicle (Minimalist Timeline Strip) */}
+        <div className="mt-24 border-t border-line pt-16">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <div className="flex items-center gap-2 font-mono-2 text-[11px] uppercase tracking-[0.2em] text-lime-adaptive">
                 <Landmark className="h-4 w-4" />
                 <span>{content.lang === 'en' ? 'Historical Chronicle' : 'Dòng chảy Lịch sử'}</span>
               </div>
-              <h3 className="mt-2 font-wdth-120 text-3xl font-medium text-l1 sm:text-4xl">
+              <h3 className="mt-2 font-wdth-120 text-3xl font-medium text-l1 sm:text-5xl">
                 {overview.historyTitle}
               </h3>
-              <p className="mt-1.5 max-w-2xl text-sm text-l2">{overview.historySubtitle}</p>
+              <p className="mt-2 max-w-2xl text-sm text-l2">{overview.historySubtitle}</p>
             </div>
           </div>
 
-          <div className="mt-7 flex gap-2 overflow-x-auto pb-2">
+          <div className="mt-8 flex gap-2 overflow-x-auto pb-2">
             {overview.historyEras.map((era, idx) => {
               const active = idx === selectedEraIdx;
               return (
@@ -332,10 +333,10 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({ content, onOpe
                   key={era.id}
                   type="button"
                   onClick={() => setSelectedEraIdx(idx)}
-                  className={`dotted-hover shrink-0 cursor-pointer rounded-2xl border px-4 py-2.5 text-left transition ${
+                  className={`dotted-hover shrink-0 cursor-pointer rounded-xl border px-4 py-2.5 text-left transition ${
                     active
                       ? 'border-[#C0FE04] bg-[#C0FE04] text-[#0F1111]'
-                      : 'border-line bg-surface-2 text-l1 hover:border-[#009DFF]'
+                      : 'border-line text-l1 hover:border-[#009DFF]'
                   }`}
                 >
                   <div className={`font-mono-2 text-[10px] uppercase ${active ? 'text-[#0F1111]/80' : 'text-cyan'}`}>
@@ -347,12 +348,12 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({ content, onOpe
             })}
           </div>
 
-          <div className="mt-6 grid items-center gap-8 rounded-2xl border border-line bg-surface-2 p-5 sm:p-7 lg:grid-cols-12">
+          <div className="mt-8 grid items-center gap-10 border-t border-line pt-8 lg:grid-cols-12">
             <div className="lg:col-span-6">
               <span className="inline-block rounded-full bg-[#C0FE04] px-3 py-1 font-mono-2 text-[11px] font-bold text-[#0F1111]">
                 {activeEra.period}
               </span>
-              <h4 className="mt-3 font-wdth-120 text-2xl font-medium text-l1 sm:text-3xl">
+              <h4 className="mt-4 font-wdth-120 text-3xl font-medium text-l1 sm:text-4xl">
                 {activeEra.title}
               </h4>
               <p className="mt-3 text-sm leading-relaxed text-l2 sm:text-base">{activeEra.summary}</p>
@@ -362,13 +363,13 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({ content, onOpe
                 <button
                   type="button"
                   onClick={() => activeEra.image && onOpenLightbox([activeEra.image], 0)}
-                  className="group relative block w-full cursor-pointer overflow-hidden rounded-2xl border border-line text-left"
+                  className="dotted-hover group relative block w-full cursor-pointer overflow-hidden rounded-xl border border-line text-left"
                 >
                   <img
                     src={activeEra.image.src}
                     alt={activeEra.image.caption}
                     loading="lazy"
-                    className="h-64 w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    className="h-72 w-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-transparent" />
                   <div className="absolute bottom-3 left-4 right-4 text-xs text-white">
@@ -380,9 +381,9 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({ content, onOpe
           </div>
         </div>
 
-        {/* Four-Season Interactive Climate Dial */}
-        <div className="mt-16 rounded-3xl border border-line bg-card p-6 sm:p-10">
-          <div className="grid gap-8 lg:grid-cols-12 lg:items-center">
+        {/* Four-Season Interactive Climate Dial (Editorial Lookbook Split) */}
+        <div className="mt-24 border-t border-line pt-16">
+          <div className="grid gap-12 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-5">
               <div className="flex items-center gap-2 font-mono-2 text-[11px] uppercase tracking-[0.2em] text-lime-adaptive">
                 <CloudSun className="h-4 w-4" />
@@ -390,9 +391,9 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({ content, onOpe
               </div>
               <p className="mt-2 text-sm leading-relaxed text-l2">{overview.climateSubtitle}</p>
 
-              <div className="mt-5 grid grid-cols-2 gap-3">
+              <div className="mt-6 grid grid-cols-2 divide-y border-y border-line">
                 {overview.climateMetrics.map((cm) => (
-                  <div key={cm.label} className="rounded-xl border border-line bg-surface-2 p-3">
+                  <div key={cm.label} className="border-line p-3 odd:pr-4 even:border-l even:pl-4">
                     <div className="text-[11px] text-l2">{cm.label}</div>
                     <div className="mt-0.5 font-mono text-sm font-semibold tabular-nums text-l1">
                       {cm.value}
@@ -401,7 +402,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({ content, onOpe
                 ))}
               </div>
 
-              <div className="mt-6 grid grid-cols-2 gap-2">
+              <div className="mt-6 grid grid-cols-2 gap-2.5">
                 {overview.seasons.map((s) => {
                   const active = s.id === selectedSeasonId;
                   return (
@@ -409,10 +410,10 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({ content, onOpe
                       key={s.id}
                       type="button"
                       onClick={() => setSelectedSeasonId(s.id)}
-                      className={`dotted-hover cursor-pointer rounded-2xl border p-3.5 text-left transition ${
+                      className={`dotted-hover cursor-pointer rounded-xl border p-3.5 text-left transition ${
                         active
-                          ? 'border-[#C0FE04] bg-[#C0FE04] text-[#0F1111] shadow-md'
-                          : 'border-line bg-surface-2 text-l1 hover:border-[#009DFF]'
+                          ? 'border-[#C0FE04] bg-[#C0FE04] text-[#0F1111]'
+                          : 'border-line text-l1 hover:border-[#009DFF]'
                       }`}
                     >
                       <div className="flex items-center justify-between">
@@ -431,7 +432,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({ content, onOpe
             </div>
 
             <div className="lg:col-span-7">
-              <div className="overflow-hidden rounded-3xl border border-line bg-surface-2">
+              <div className="overflow-hidden rounded-xl border border-line bg-card/70">
                 <button
                   type="button"
                   onClick={() => onOpenLightbox([activeSeason.image], 0)}
@@ -441,7 +442,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({ content, onOpe
                     src={activeSeason.image.src}
                     alt={activeSeason.image.caption}
                     loading="lazy"
-                    className="h-64 w-full object-cover transition-transform duration-500 group-hover:scale-105 sm:h-72"
+                    className="h-72 w-full object-cover transition-transform duration-500 group-hover:scale-105 sm:h-80"
                   />
                   <div className="absolute left-4 top-4 rounded-full bg-[#C0FE04] px-3.5 py-1 font-mono-2 text-[11px] font-bold text-[#0F1111] shadow">
                     {activeSeason.mood}
@@ -459,14 +460,14 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({ content, onOpe
                     {activeSeason.bestFor.map((tag) => (
                       <span
                         key={tag}
-                        className="inline-flex items-center gap-1 rounded-full border border-line bg-card px-3 py-1 text-xs font-medium text-l1"
+                        className="inline-flex items-center gap-1 rounded-full border border-line px-3 py-1 text-xs font-medium text-l1"
                       >
                         <Sparkles className="h-3 w-3 text-[#009DFF]" />
                         {tag}
                       </span>
                     ))}
                   </div>
-                  <p className="mt-4 rounded-xl border border-line bg-card px-4 py-2.5 text-xs font-medium text-l2">
+                  <p className="mt-5 border-t border-line pt-3 text-xs font-medium text-l2">
                     {activeSeason.advice}
                   </p>
                 </div>

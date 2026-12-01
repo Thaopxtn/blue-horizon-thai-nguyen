@@ -67,21 +67,23 @@ export const ToursSection: React.FC<ToursSectionProps> = ({
   return (
     <section
       id="tours"
-      className="relative border-t border-line bg-b-alt py-20 text-l1 transition-colors duration-200 sm:py-28"
+      className="relative border-t border-line bg-b-alt py-24 text-l1 transition-colors duration-200 sm:py-36"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="max-w-3xl">
-          <span className="font-mono-2 text-[11px] uppercase tracking-[0.22em] text-lime-adaptive">
-            {toursSection.eyebrow}
-          </span>
-          <h2 className="mt-3 font-wdth-120 text-3xl font-medium leading-tight text-l1 sm:text-5xl">
-            {toursSection.title}
-          </h2>
-          <p className="mt-3 text-base leading-relaxed text-l2">{toursSection.subtitle}</p>
+        <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
+          <div className="lg:col-span-7">
+            <span className="font-mono-2 text-[11px] uppercase tracking-[0.22em] text-lime-adaptive">
+              {toursSection.eyebrow}
+            </span>
+            <h2 className="mt-3 font-wdth-120 text-4xl font-medium leading-[1.02] text-l1 sm:text-6xl">
+              {toursSection.title}
+            </h2>
+          </div>
+          <p className="text-base leading-relaxed text-l2 lg:col-span-5">{toursSection.subtitle}</p>
         </div>
 
-        {/* 4 Tour Selector Cards */}
-        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {/* 4 Tour Selector Architectural Strip (Explora divider style) */}
+        <div className="mt-14 grid divide-y border-y border-line sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-4">
           {toursSection.tours.map((tour) => {
             const active = tour.id === activeTour.id;
             return (
@@ -92,28 +94,28 @@ export const ToursSection: React.FC<ToursSectionProps> = ({
                   onSelectTourId(tour.id);
                   setDayFilter('all');
                 }}
-                className={`dotted-hover group flex cursor-pointer flex-col justify-between rounded-2xl border p-5 text-left transition-all duration-200 ${
+                className={`group flex cursor-pointer flex-col justify-between border-line p-6 text-left transition-colors duration-200 ${
                   active
-                    ? 'border-[#C0FE04] bg-card shadow-xl shadow-[#C0FE04]/10'
-                    : 'border-line bg-card/75 hover:border-[#009DFF]'
+                    ? 'bg-card shadow-[inset_0_3px_0_0_#C0FE04]'
+                    : 'hover:bg-card/55'
                 }`}
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
                     <span
                       className={`rounded-full px-2.5 py-0.5 font-mono-2 text-[10px] font-bold uppercase ${
-                        active ? 'bg-[#C0FE04] text-[#0F1111]' : 'bg-surface-2 text-cyan border border-line'
+                        active ? 'bg-[#C0FE04] text-[#0F1111]' : 'border border-line text-cyan'
                       }`}
                     >
                       {tour.code}
                     </span>
                     <span className="font-mono-2 text-[10px] uppercase text-cyan">{tour.durationBadge}</span>
                   </div>
-                  <h3 className="mt-3 font-wdth-120 text-xl font-medium leading-snug text-l1">
+                  <h3 className="mt-4 font-wdth-120 text-xl font-medium leading-snug text-l1">
                     {tour.name}
                   </h3>
                 </div>
-                <div className="mt-4 border-t border-line pt-3">
+                <div className="mt-5 border-t border-line pt-3">
                   <div className="font-mono text-xs font-semibold tabular-nums text-lime-adaptive">
                     {tour.pricePerPersonLabel}
                   </div>
@@ -311,20 +313,21 @@ export const ToursSection: React.FC<ToursSectionProps> = ({
                 )}
               </div>
 
-              <div className="mt-6 space-y-4">
+              <div className="mt-8 border-l border-line pl-6 space-y-7">
                 {visibleItinerary.map((step, i) => (
                   <div
                     key={`${step.day}-${step.time}-${i}`}
-                    className="relative rounded-2xl border border-line bg-surface-2 p-4 pl-5"
+                    className="relative border-b border-line pb-6 last:border-b-0 last:pb-0"
                   >
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded bg-[#C0FE04] px-2 py-0.5 font-mono-2 text-[10px] font-bold uppercase text-[#0F1111]">
+                    <span className="absolute -left-[29.5px] top-1.5 h-2.5 w-2.5 rounded-full bg-[#C0FE04] ring-4 ring-[var(--background-elevated)]" />
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <span className="rounded-full bg-[#C0FE04] px-2.5 py-0.5 font-mono-2 text-[10px] font-bold uppercase text-[#0F1111]">
                         {step.day}
                       </span>
                       <span className="font-mono text-xs font-semibold text-cyan">{step.time}</span>
                     </div>
-                    <h5 className="mt-1.5 font-wdth-120 text-xl font-medium text-l1">{step.title}</h5>
-                    <p className="mt-1 text-xs leading-relaxed text-l2 sm:text-sm">
+                    <h5 className="mt-2 font-wdth-120 text-xl font-medium text-l1">{step.title}</h5>
+                    <p className="mt-1.5 text-xs leading-relaxed text-l2 sm:text-sm">
                       {step.description}
                     </p>
                     {step.note && (
