@@ -28,10 +28,12 @@ export const DestinationsSection: React.FC<DestinationsSectionProps> = ({
   const { destinationsSection, ui } = content;
   const [regionFilter, setRegionFilter] = useState<string>('all');
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
+  const [mapStyle, setMapStyle] = useState<'topo' | 'satellite' | 'street'>('topo');
   const [focusedPinId, setFocusedPinId] = useState<string>(destinationsSection.items[2].id); // Nui Coc or Tan Cuong spotlight
 
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
+  const tileLayerRef = useRef<L.TileLayer | null>(null);
   const markersLayerRef = useRef<L.LayerGroup | null>(null);
 
   const filteredDestinations = useMemo(() => {
@@ -52,16 +54,11 @@ export const DestinationsSection: React.FC<DestinationsSectionProps> = ({
     if (!mapContainerRef.current || mapInstanceRef.current) return;
 
     const map = L.map(mapContainerRef.current, {
-      center: [21.88, 105.76],
+      center: [21.92, 105.76],
       zoom: 9,
       scrollWheelZoom: false,
       attributionControl: true,
     });
-
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-      attribution: '&copy; OpenStreetMap &copy; CARTO',
-      maxZoom: 18,
-    }).addTo(map);
 
     const group = L.layerGroup().addTo(map);
     mapInstanceRef.current = map;
@@ -70,9 +67,33 @@ export const DestinationsSection: React.FC<DestinationsSectionProps> = ({
     return () => {
       map.remove();
       mapInstanceRef.current = null;
+      tileLayerRef.current = null;
       markersLayerRef.current = null;
     };
   }, []);
+
+  // Switch basemap layer cleanly without recreating map
+  useEffect(() => {
+    const map = mapInstanceRef.current;
+    if (!map) return;
+    if (tileLayerRef.current) {
+      map.removeLayer(tileLayerRef.current);
+    }
+    const urlMap = {
+      topo: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
+      satellite: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+      street: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+    };
+    const attrMap = {
+      topo: 'Tiles &copy; Esri',
+      satellite: 'Imagery &copy; Esri',
+      street: '&copy; OpenStreetMap contributors',
+    };
+    tileLayerRef.current = L.tileLayer(urlMap[mapStyle], {
+      attribution: attrMap[mapStyle],
+      maxZoom: 18,
+    }).addTo(map);
+  }, [mapStyle]);
 
   // Update markers whenever filters or language change
   useEffect(() => {
@@ -186,12 +207,33 @@ export const DestinationsSection: React.FC<DestinationsSectionProps> = ({
         {/* Interactive Split Map & Spotlight Card */}
         <div className="mt-8 grid gap-6 lg:grid-cols-12">
           <div className="relative overflow-hidden rounded-3xl border border-[#D4A853]/30 bg-[#0A221A] shadow-2xl lg:col-span-7">
-            <div className="flex items-center justify-between border-b border-white/10 bg-[#071A14]/90 px-5 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-[#071A14]/90 px-5 py-3">
               <div className="flex items-center gap-2">
                 <Navigation className="h-4 w-4 text-[#D4A853]" />
                 <span className="text-sm font-semibold">{destinationsSection.mapTitle}</span>
               </div>
-              <span className="hidden text-xs text-[#F4F1E8]/65 sm:inline">{destinationsSection.mapHint}</span>
+              <div className="flex items-center gap-1 rounded-full border border-white/15 bg-white/5 p-0.5">
+                {(
+                  [
+                    { id: 'topo', label: content.lang === 'en' ? 'Topo' : 'Địa hình' },
+                    { id: 'satellite', label: content.lang === 'en' ? 'Satellite' : 'Vệ tinh' },
+                    { id: 'street', label: content.lang === 'en' ? 'Street' : 'Đường phố' },
+                  ] as const
+                ).map((layer) => (
+                  <button
+                    key={layer.id}
+                    type="button"
+                    onClick={() => setMapStyle(layer.id)}
+                    className={`cursor-pointer rounded-full px-2.5 py-1 font-mono text-[10px] font-semibold uppercase transition ${
+                      mapStyle === layer.id
+                        ? 'bg-[#D4A853] text-[#071A14]'
+                        : 'text-[#F4F1E8]/75 hover:text-[#F7F4EB]'
+                    }`}
+                  >
+                    {layer.label}
+                  </button>
+                ))}
+              </div>
             </div>
             <div ref={mapContainerRef} className="h-[360px] w-full sm:h-[440px]" />
           </div>
