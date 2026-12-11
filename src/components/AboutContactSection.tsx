@@ -89,13 +89,13 @@ export const AboutContactSection: React.FC<AboutContactSectionProps> = ({ conten
           </div>
         </div>
 
-        {/* Visitor's Rights & Sustainable Charter (6 Pillars) */}
+        {/* Visitor's Rights (5 Pillars) */}
         <div className="mt-20 rounded-3xl border border-[#D4A853]/30 bg-[#071A14]/85 p-6 sm:p-10">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.2em] text-[#77B99D]">
                 <ShieldCheck className="h-4 w-4 text-[#D4A853]" />
-                <span>{content.lang === 'en' ? 'Visitor Charter' : 'Cam kết Bảo vệ Du khách'}</span>
+                <span>{content.lang === 'en' ? 'Visitor Commitments' : 'Cam kết Bảo vệ Du khách'}</span>
               </div>
               <h3 className="mt-2 font-display text-3xl font-semibold text-[#F7F4EB]">
                 {aboutContact.rightsTitle}
@@ -104,11 +104,11 @@ export const AboutContactSection: React.FC<AboutContactSectionProps> = ({ conten
             </div>
           </div>
 
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-8 flex flex-wrap justify-center gap-4">
             {aboutContact.rights.map((pillar) => (
               <div
                 key={pillar.number}
-                className="rounded-2xl border border-white/10 bg-[#0B241B] p-5 transition hover:border-[#D4A853]/55"
+                className="w-full rounded-2xl border border-white/10 bg-[#0B241B] p-5 transition hover:border-[#D4A853]/55 sm:w-[calc((100%-1rem)/2)] lg:w-[calc((100%-2rem)/3)]"
               >
                 <span className="font-mono text-xs font-bold text-[#D4A853]">{pillar.number}</span>
                 <h4 className="mt-2 font-display text-xl font-semibold text-[#F7F4EB]">{pillar.title}</h4>
