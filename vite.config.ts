@@ -4,7 +4,7 @@ import tailwindcss from '@tailwindcss/vite'
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
-  base: '/blue-horizon-thai-nguyen/',
+  base: process.env.GITHUB_ACTIONS === 'true' ? '/blue-horizon-thai-nguyen/' : '/',
   build: {
     outDir: 'dist',
     rollupOptions: {
