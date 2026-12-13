@@ -327,7 +327,7 @@ export const viContent: SiteContent = {
         distanceNote: 'Cách trung tâm ~15–20 km về phía Tây (Xe buýt số 03)',
         coordinates: [21.5778, 105.6895],
         openingHours: '07:00 – 17:00 (Giờ tàu theo thời tiết)',
-        entryFee: '130.000đ/khách (>1,1–1,2 m) · Tàu điện ~50.000đ',
+        entryFee: '150.000đ/khách (>1,1–1,2 m) · Tàu điện ~50.000đ',
         bestTime: 'Tháng 4 – Tháng 10 (Du thuyền & Công viên nước)',
         summary:
           'Hồ nước ngọt nhân tạo nổi tiếng gắn liền truyền thuyết Nàng Công – Chàng Cốc, quy tụ hơn 80 đảo xanh, Chùa Thác Vàng trong tượng Phật 45 m và động Huyền Thoại.',
@@ -974,8 +974,8 @@ export const viContent: SiteContent = {
         transport: 'Xe du lịch 15 chỗ đưa đón khứ hồi',
         accommodation: 'Tour trong ngày (không lưu trú đêm)',
         styleTag: 'Gia đình · Hồ & Hang động',
-        pricePerPersonLabel: '~698.300 – 700.000đ / khách',
-        minPerPersonVnd: 698300,
+        pricePerPersonLabel: '~718.300 – 750.000đ / khách',
+        minPerPersonVnd: 718300,
         maxPerPersonVnd: 750000,
         heroImage: { src: 'media/image35.webp', caption: 'Bến thuyền du lịch tại Hồ Núi Cốc', credit: 'Flamingo 108 Maison' },
         summary:
@@ -988,7 +988,7 @@ export const viContent: SiteContent = {
         ],
         itinerary: [
           { day: 'Ngày 1', time: '05:30 – 05:45', title: 'Đón khách & Khởi hành từ Hà Nội', description: 'Tập trung tại Bến xe Mỹ Đình, điểm danh, phổ biến lịch trình và khởi hành trên xe du lịch 15 chỗ.', note: 'Blue Horizon Concierge (0862299785) · ~2h45 chạy xe' },
-          { day: 'Ngày 1', time: '08:45 – 09:00', title: 'Đến Khu du lịch Hồ Núi Cốc & Nhận vé', description: 'Có mặt tại xã Đại Phúc, nhận vé vào cổng trọn gói và phổ biến quy định an toàn.', note: 'Mở cửa 07:00–17:00 · Vé người lớn 130.000đ' },
+          { day: 'Ngày 1', time: '08:45 – 09:00', title: 'Đến Khu du lịch Hồ Núi Cốc & Nhận vé', description: 'Có mặt tại xã Đại Phúc, nhận vé vào cổng trọn gói và phổ biến quy định an toàn.', note: 'Mở cửa 07:00–17:00 · Vé người lớn 150.000đ' },
           { day: 'Ngày 1', time: '09:00 – 11:15', title: 'Tham quan Chùa Thác Vàng & Hệ thống Hang động', description: 'Viếng chùa bên trong tượng Phật 45 m, dạo động Âm Phủ và động Cổ Tích, chụp ảnh cảnh hồ.', note: 'Đã bao gồm trong vé vào cổng' },
           { day: 'Ngày 1', time: '11:30 – 12:45', title: 'Ăn trưa Cá Hồ tại Nhà hàng Công Tơ', description: 'Đi bộ 500 m tới Nhà hàng Công Tơ thưởng thức đặc sản cá hồ nướng/hấp/lẩu và lợn rừng, nghỉ trưa tại chỗ.', note: 'Nhà hàng Công Tơ · 0208 3825 308' },
           { day: 'Ngày 1', time: '13:00 – 16:30', title: 'Trải nghiệm 8 Trò chơi & Công viên Nước', description: 'Thử sức tàu lượn siêu tốc, thuyền cướp biển, đĩa bay Maxair và thư giãn tại khu vui chơi nước.', note: 'Vé trọn gói' },
@@ -998,7 +998,7 @@ export const viContent: SiteContent = {
         ],
         costBreakdown: [
           { item: 'Xe du lịch 15 chỗ khứ hồi', calculation: '1 xe × 1 ngày', estimatedTotalVnd: '3.000.000đ', minPerPaxVnd: 200000, maxPerPaxVnd: 200000 },
-          { item: 'Vé tham quan Hồ Núi Cốc', calculation: '130.000đ × 15 khách', estimatedTotalVnd: '1.950.000đ', minPerPaxVnd: 130000, maxPerPaxVnd: 130000 },
+          { item: 'Vé tham quan Hồ Núi Cốc', calculation: '150.000đ × 15 khách', estimatedTotalVnd: '2.250.000đ', minPerPaxVnd: 150000, maxPerPaxVnd: 150000 },
           { item: 'Tàu điện tham quan mặt hồ', calculation: '50.000đ × 15 khách', estimatedTotalVnd: '750.000đ', minPerPaxVnd: 50000, maxPerPaxVnd: 50000 },
           { item: 'Bữa trưa tại Nhà hàng Công Tơ', calculation: '150.000đ × 15 khách', estimatedTotalVnd: '2.250.000đ', minPerPaxVnd: 150000, maxPerPaxVnd: 150000 },
           { item: 'Bữa tối nhẹ địa phương', calculation: '100.000đ × 15 khách', estimatedTotalVnd: '1.500.000đ', minPerPaxVnd: 100000, maxPerPaxVnd: 100000 },
@@ -1006,7 +1006,7 @@ export const viContent: SiteContent = {
         ],
         included: ['Xe 15 chỗ khứ hồi Hà Nội – Thái Nguyên', 'Vé vào cổng, chùa & hang động', '01 lượt tàu tham quan hồ', '01 bữa trưa & 01 bữa tối nhẹ', 'HDV, nước uống & phí gửi xe'],
         excluded: ['Quà đặc sản chè Tân Cương, bánh chưng Bờ Đậu', 'Trò chơi trả phí ngoài gói hoặc vịt đạp nước', 'Chi tiêu cá nhân'],
-        importantNotes: ['Nên chuẩn bị dự phòng khoảng 700.000đ/người để linh hoạt cho phát sinh nhỏ.', 'Lịch trình tàu thuyền phụ thuộc vào điều kiện thời tiết thực tế.'],
+        importantNotes: ['Nên chuẩn bị dự phòng khoảng 720.000 – 750.000đ/người để linh hoạt cho phát sinh nhỏ.', 'Lịch trình tàu thuyền phụ thuộc vào điều kiện thời tiết thực tế.'],
       },
       {
         id: 'tour-2d1n',

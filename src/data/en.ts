@@ -18,8 +18,8 @@ export const enContent: SiteContent = {
   },
   hero: {
     eyebrow: 'NEW THAI NGUYEN PROVINCE · NORTHERN VIETNAM',
-    titleLine1: 'Where Emerald Tea Mist',
-    titleLine2: 'Meets Karst Waters',
+    titleLine1: 'Discover Thái Nguyên',
+    titleLine2: 'Travel more, experience',
     subtitle:
       'Explore the newly united Thai Nguyen & Ba Be highlands with Blue Horizon Travel — sixteen iconic sanctuaries spanning misty Tan Cuong tea terraces, Nui Coc islands, revolutionary ATK Dinh Hoa, and Ba Be National Park.',
     primaryCta: 'Explore 16 Destinations',
@@ -328,7 +328,7 @@ export const enContent: SiteContent = {
         distanceNote: '~15–20 km west of City Center (Bus Line 03)',
         coordinates: [21.5778, 105.6895],
         openingHours: '07:00 – 17:00 (Boat & park hours seasonal)',
-        entryFee: '130,000 VND (>1.1–1.2m) · Boat ~50,000 VND',
+        entryFee: '150,000 VND (>1.1–1.2m) · Boat ~50,000 VND',
         bestTime: 'April – October for calm cruises & water park',
         summary:
           'Expansive freshwater reservoir dotted with over 80 emerald islands, anchored by the tragic love tale of Nang Cong and Chang Coc and a 45 m Buddha sanctuary.',
@@ -975,8 +975,8 @@ export const enContent: SiteContent = {
         transport: 'Private 15-seat tourist coach',
         accommodation: 'Day excursion (no overnight stay)',
         styleTag: 'Family Escape · Lake & Caves',
-        pricePerPersonLabel: '~698,300 – 700,000 VND / guest',
-        minPerPersonVnd: 698300,
+        pricePerPersonLabel: '~718,300 – 750,000 VND / guest',
+        minPerPersonVnd: 718300,
         maxPerPersonVnd: 750000,
         heroImage: { src: 'media/image35.webp', caption: 'Nui Coc Lake boats waiting at the scenic wharf', credit: 'Flamingo 108 Maison' },
         summary:
@@ -989,7 +989,7 @@ export const enContent: SiteContent = {
         ],
         itinerary: [
           { day: 'Day 1', time: '05:30 – 05:45', title: 'Departure from Hanoi', description: 'Meet Blue Horizon guide at My Dinh Bus Station, complete group check-in, and board the private 15-seat coach.', note: 'Blue Horizon Concierge (0862299785) · ~2h45 scenic drive' },
-          { day: 'Day 1', time: '08:45 – 09:00', title: 'Arrival & Park Entry at Nui Coc', description: 'Arrive in Dai Phuc Commune, collect all-inclusive entry wristbands, and orient inside the lakeside park.', note: 'Park open 07:00–17:00 · Adult ticket 130,000 VND' },
+          { day: 'Day 1', time: '08:45 – 09:00', title: 'Arrival & Park Entry at Nui Coc', description: 'Arrive in Dai Phuc Commune, collect all-inclusive entry wristbands, and orient inside the lakeside park.', note: 'Park open 07:00–17:00 · Adult ticket 150,000 VND' },
           { day: 'Day 1', time: '09:00 – 11:15', title: 'Thac Vang Pagoda & Cave Discovery', description: 'Ascend inside the 45 m Buddha sanctuary and explore Am Phu Cave & Fairy Tale Cave at a relaxed photography pace.', note: 'Included in park admission' },
           { day: 'Day 1', time: '11:30 – 12:45', title: 'Lake Fish Lunch at Cong To Restaurant', description: 'Walk 500 m to Cong To Restaurant for shared lake fish specialties (steamed/grilled/hotpot) and mountain pork, followed by lunch rest.', note: 'Cong To Restaurant · 0208 3825 308' },
           { day: 'Day 1', time: '13:00 – 16:30', title: 'Amusement Park & Water Park', description: 'Enjoy thrilling rides (Roller Coaster, Pirate Ship, Maxair) and afternoon pools at the lakeside water park.', note: 'Included attractions' },
@@ -999,7 +999,7 @@ export const enContent: SiteContent = {
         ],
         costBreakdown: [
           { item: 'Round-trip 15-seat tourist coach', calculation: '1 vehicle × 1 day', estimatedTotalVnd: '3,000,000 VND', minPerPaxVnd: 200000, maxPerPaxVnd: 200000 },
-          { item: 'Nui Coc Lake admission tickets', calculation: '130,000 × 15 guests', estimatedTotalVnd: '1,950,000 VND', minPerPaxVnd: 130000, maxPerPaxVnd: 130000 },
+          { item: 'Nui Coc Lake admission tickets', calculation: '150,000 × 15 guests', estimatedTotalVnd: '2,250,000 VND', minPerPaxVnd: 150000, maxPerPaxVnd: 150000 },
           { item: 'Lake sightseeing electric boat', calculation: '50,000 × 15 guests', estimatedTotalVnd: '750,000 VND', minPerPaxVnd: 50000, maxPerPaxVnd: 50000 },
           { item: 'Lunch at Cong To Restaurant', calculation: '150,000 × 15 guests', estimatedTotalVnd: '2,250,000 VND', minPerPaxVnd: 150000, maxPerPaxVnd: 150000 },
           { item: 'Evening light dinner at Cho Tinh', calculation: '100,000 × 15 guests', estimatedTotalVnd: '1,500,000 VND', minPerPaxVnd: 100000, maxPerPaxVnd: 100000 },
@@ -1007,7 +1007,7 @@ export const enContent: SiteContent = {
         ],
         included: ['Round-trip 15-seat coach', 'Park & cave admission', 'One sightseeing boat trip', 'Lunch & light dinner', 'Tour guide, bottled water & parking'],
         excluded: ['Tan Cuong tea & Bo Dau cake gifts', 'Extra paid arcade/bumper boats', 'Personal expenses'],
-        importantNotes: ['Recommended budget preparation: 700,000 VND/person to cover small fluctuations.', 'Outdoor attractions and boat rides remain weather-dependent.'],
+        importantNotes: ['Recommended budget preparation: 720,000 – 750,000 VND/person to cover small fluctuations.', 'Outdoor attractions and boat rides remain weather-dependent.'],
       },
       {
         id: 'tour-2d1n',
