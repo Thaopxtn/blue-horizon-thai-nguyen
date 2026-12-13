@@ -48,21 +48,21 @@ export const Navbar: React.FC<NavbarProps> = ({
           : 'bg-gradient-to-b from-[#071A14]/85 via-[#071A14]/45 to-transparent py-4'
       }`}
     >
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 sm:gap-3 sm:px-6 lg:px-8">
         <a
           href="#top"
           onClick={(e) => {
             e.preventDefault();
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
-          className="group flex shrink-0 cursor-pointer items-center gap-3 rounded-xl focus-visible:outline-none"
+          className="group flex min-w-0 shrink cursor-pointer items-center gap-2 rounded-xl focus-visible:outline-none sm:shrink-0 sm:gap-3"
         >
-          <BrandLogo size={40} className="shrink-0 transition-transform duration-300 group-hover:scale-105" />
-          <div className="whitespace-nowrap leading-tight">
-            <span className="block font-display text-xl font-semibold tracking-wide text-[#F7F4EB]">
+          <BrandLogo size={36} className="shrink-0 transition-transform duration-300 group-hover:scale-105 sm:h-10 sm:w-10" />
+          <div className="min-w-0 leading-tight">
+            <span className="block truncate font-display text-base font-semibold tracking-wide text-[#F7F4EB] sm:text-xl">
               {content.nav.brandName}
             </span>
-            <span className="block font-mono text-[10px] uppercase tracking-[0.2em] text-[#D4A853]">
+            <span className="block truncate font-mono text-[9px] uppercase tracking-[0.12em] text-[#D4A853] sm:text-[10px] sm:tracking-[0.2em]">
               {content.nav.brandTagline}
             </span>
           </div>
@@ -81,12 +81,12 @@ export const Navbar: React.FC<NavbarProps> = ({
           ))}
         </nav>
 
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <button
             type="button"
             onClick={onOpenSearch}
             aria-label={content.nav.searchPlaceholder}
-            className="flex h-10 shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-full border border-white/15 bg-white/5 px-3 text-xs font-medium text-[#F4F1E8]/85 transition hover:border-[#D4A853]/60 hover:bg-white/10"
+            className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-full border border-white/15 bg-white/5 text-xs font-medium text-[#F4F1E8]/85 transition hover:border-[#D4A853]/60 hover:bg-white/10 sm:h-10 sm:w-auto sm:px-3"
           >
             <Search className="h-4 w-4 shrink-0 text-[#D4A853]" />
             <span className="hidden xl:inline">{lang === 'en' ? 'Search' : 'Tìm'}</span>
@@ -109,7 +109,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   type="button"
                   onClick={() => onToggleLang(code)}
                   aria-pressed={active}
-                  className={`cursor-pointer rounded-full px-2.5 py-1.5 font-mono text-xs font-semibold uppercase transition ${
+                  className={`cursor-pointer rounded-full px-2 py-1 font-mono text-[11px] font-semibold uppercase transition sm:px-2.5 sm:py-1.5 sm:text-xs ${
                     active
                       ? 'bg-[#D4A853] text-[#071A14] shadow-sm'
                       : 'text-[#F4F1E8]/75 hover:text-[#F4F1E8]'
@@ -135,7 +135,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={() => setMobileOpen((v) => !v)}
             aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={mobileOpen}
-            className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-white/5 text-[#F4F1E8] lg:hidden"
+            className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-white/5 text-[#F4F1E8] sm:h-10 sm:w-10 lg:hidden"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>

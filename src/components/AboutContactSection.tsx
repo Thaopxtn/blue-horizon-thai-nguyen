@@ -10,7 +10,9 @@ export const AboutContactSection: React.FC<AboutContactSectionProps> = ({ conten
   const { aboutContact, toursSection } = content;
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [tourName, setTourName] = useState(toursSection.tours[1]?.name ?? '');
+  const [tourId, setTourId] = useState(toursSection.tours[1]?.id ?? toursSection.tours[0]?.id ?? '');
+  const selectedTourName =
+    toursSection.tours.find((t) => t.id === tourId)?.name ?? toursSection.tours[0]?.name ?? '';
   const [guests, setGuests] = useState('4');
   const [date, setDate] = useState('');
   const [notes, setNotes] = useState('');
@@ -24,7 +26,7 @@ export const AboutContactSection: React.FC<AboutContactSectionProps> = ({ conten
         ? [
             '=== BLUE HORIZON TRAVEL — CUSTOM TRIP INQUIRY ===',
             `Guest: ${name || 'Valued Traveler'} (${email || 'Contact TBD'})`,
-            `Selected Itinerary: ${tourName}`,
+            `Selected Itinerary: ${selectedTourName}`,
             `Group Size: ${guests} travelers`,
             `Target Date: ${date || 'Flexible'}`,
             `Notes: ${notes || 'Standard twin-share & local tea experience'}`,
@@ -33,7 +35,7 @@ export const AboutContactSection: React.FC<AboutContactSectionProps> = ({ conten
         : [
             '=== BLUE HORIZON TRAVEL — PHIẾU YÊU CẦU TƯ VẤN TOUR ===',
             `Khách hàng: ${name || 'Quý khách'} (${email || 'Chưa cung cấp'})`,
-            `Hành trình: ${tourName}`,
+            `Hành trình: ${selectedTourName}`,
             `Số lượng: ${guests} khách`,
             `Ngày dự kiến: ${date || 'Linh hoạt'}`,
             `Ghi chú riêng: ${notes || 'Tiêu chuẩn đoàn & trải nghiệm trà Tân Cương'}`,
@@ -184,12 +186,12 @@ export const AboutContactSection: React.FC<AboutContactSectionProps> = ({ conten
                   </label>
                   <select
                     id="bh-tour"
-                    value={tourName}
-                    onChange={(e) => setTourName(e.target.value)}
+                    value={tourId}
+                    onChange={(e) => setTourId(e.target.value)}
                     className="mt-1.5 w-full rounded-xl border border-[#13221C]/15 bg-white px-3.5 py-2.5 text-sm text-[#13221C]"
                   >
                     {toursSection.tours.map((t) => (
-                      <option key={t.id} value={t.name}>
+                      <option key={t.id} value={t.id}>
                         {t.code} · {t.name}
                       </option>
                     ))}
