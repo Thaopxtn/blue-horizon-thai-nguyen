@@ -1244,6 +1244,7 @@ export const enContent: SiteContent = {
         hotline: '0208 3878 205',
         summary: 'Clean, attentive community accommodation situated minutes from ATK historical sanctuaries for heritage tour groups.',
         amenities: ['Near ATK Relics', 'Budget Value', 'Warm Local Hospitality'],
+        link: 'https://www.google.com/maps/place/?q=place_id%3AChIJ4TL9nwTMNDERDGrn-PCmT-k&hl=en',
         images: [
           { src: 'media/image50.webp', caption: 'ATK Dinh Hoa Guest House facade', credit: 'ATK Guest House' },
         ],

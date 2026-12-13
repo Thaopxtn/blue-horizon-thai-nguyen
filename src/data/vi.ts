@@ -1243,6 +1243,7 @@ export const viContent: SiteContent = {
         hotline: '0208 3878 205',
         summary: 'Phòng nghỉ gọn gàng, thân thiện nằm sát cụm di tích lịch sử ATK, phù hợp cho các đoàn về nguồn.',
         amenities: ['Gần khu di tích ATK', 'Chi phí tiết kiệm', 'Phục vụ chu đáo'],
+        link: 'https://www.google.com/maps/place/?q=place_id%3AChIJ4TL9nwTMNDERDGrn-PCmT-k&hl=en',
         images: [
           { src: 'media/image50.webp', caption: 'Nhà khách ATK Định Hóa tại Chợ Chu', credit: 'Nhà khách ATK' },
         ],
