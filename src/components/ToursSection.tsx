@@ -123,7 +123,7 @@ export const ToursSection: React.FC<ToursSectionProps> = ({
         {/* Active Tour Stage + Live Simulator */}
         <div className="mt-8 grid gap-8 lg:grid-cols-12">
           {/* Left: Overview & Simulator */}
-          <div className="space-y-6 lg:col-span-5">
+          <div className="min-w-0 space-y-6 lg:col-span-5">
             <div className="overflow-hidden rounded-3xl border border-white/12 bg-[#0B241B]">
               <div className="relative h-56">
                 <img
@@ -266,7 +266,7 @@ export const ToursSection: React.FC<ToursSectionProps> = ({
           </div>
 
           {/* Right: Timeline + Cost Table + Advisories */}
-          <div className="space-y-6 lg:col-span-7">
+          <div className="min-w-0 space-y-6 lg:col-span-7">
             {/* Itinerary Timeline Card */}
             <div className="rounded-3xl border border-white/12 bg-[#0B241B] p-6 sm:p-7">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -329,12 +329,32 @@ export const ToursSection: React.FC<ToursSectionProps> = ({
             </div>
 
             {/* Cost Table Card */}
-            <div className="overflow-hidden rounded-3xl border border-white/12 bg-[#0B241B] p-6 sm:p-7">
+            <div className="overflow-hidden rounded-3xl border border-white/12 bg-[#0B241B] p-5 sm:p-7">
               <h4 className="font-display text-2xl font-semibold text-[#F7F4EB]">
                 {toursSection.costHeading}
               </h4>
-              <div className="mt-4 overflow-x-auto">
-                <table className="w-full min-w-[520px] text-left text-xs sm:text-sm">
+
+              {/* Mobile Stacked Budget List (prevents off-screen horizontal clipping) */}
+              <div className="mt-4 divide-y divide-white/10 sm:hidden">
+                {activeTour.costBreakdown.map((row) => (
+                  <div key={row.item} className="py-3.5 first:pt-1 last:pb-1">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0 font-medium text-sm text-[#F7F4EB]">
+                        <div>{row.item}</div>
+                        {row.notes && <div className="mt-0.5 text-[11px] text-[#77B99D]">{row.notes}</div>}
+                      </div>
+                      <div className="shrink-0 text-right font-mono text-xs font-semibold tabular-nums text-[#F2D28B]">
+                        {row.estimatedTotalVnd}
+                      </div>
+                    </div>
+                    <div className="mt-1 text-xs text-[#F4F1E8]/75">{row.calculation}</div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Desktop / Tablet 3-Column Table */}
+              <div className="mt-4 hidden overflow-x-auto sm:block">
+                <table className="w-full text-left text-xs sm:text-sm">
                   <thead>
                     <tr className="border-b border-white/15 font-mono text-[11px] uppercase tracking-wider text-[#D4A853]">
                       <th className="py-3 pr-3">{content.lang === 'en' ? 'Expense Item' : 'Hạng mục'}</th>
